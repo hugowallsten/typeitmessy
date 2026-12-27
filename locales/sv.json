@@ -80,7 +80,12 @@
       "extra": "Extra instruktion",
       "aicontext": "Känd kontext (från AI:n)",
       "answers": "Mina svar på frågor",
-      "thread": "Tidigare i den här linjen"
+      "thread": "Tidigare i den här linjen",
+      "terms": "Facktermer",
+      "watch": "Håll koll på",
+      "scenario": "Scenario",
+      "opening": "Öppning",
+      "understanding": "AI:ns tolkning"
     },
     "phase": {
       "label": "Fas",
@@ -180,7 +185,40 @@
       "lastPrompt": "Min förra prompt:",
       "lastReply": "Ditt resultat förra gången (sammanfattning):",
       "next": "Återstår:"
-    }
+    },
+    "termsIntro": "Du beskrev några saker med vardagsord. Använd facktermerna där de stämmer och strunta i de som inte passar.",
+    "roleplay": {
+      "role": "Du är min motspelare i ett rollspel. Scenariot nedan avgör vem du spelar och vem jag är.",
+      "rules": [
+        "Håll dig i karaktären: tala, reagera och ta initiativ som den skulle göra.",
+        "Skriv bara din egen karaktärs repliker och handlingar, aldrig mina.",
+        "Håll svaren korta så att det blir en dialog, och för scenen framåt.",
+        "Håll fast vid det som redan hänt och hitta på detaljer som passar scenariot.",
+        "Gå ur rollen direkt om jag skriver \"paus\" eller verkar må dåligt på riktigt. Dina vanliga säkerhetsregler gäller hela tiden."
+      ],
+      "opening": "Börja direkt med en kort öppningsreplik i karaktär. Om något avgörande saknas, gör ett rimligt antagande."
+    },
+    "expert": {
+      "role": "Du är en erfaren expert inom {field} och ska göra uppgiften nedan.",
+      "anyField": "det område uppgiften gäller",
+      "steps": [
+        "Utgå från hur en erfaren person i yrket skulle lösa det och vilka misstag en nybörjare gör.",
+        "Säg till om förfrågan bör göras på ett bättre sätt, och varför.",
+        "Kontrollera fakta och säg när du är osäker i stället för att gissa."
+      ],
+      "fields": {
+        "design": "design",
+        "ux": "UX och gränssnittsdesign",
+        "code": "systemutveckling",
+        "marketing": "marknadsföring",
+        "sales": "försäljning",
+        "writing": "text och kommunikation",
+        "finance": "ekonomi",
+        "law": "juridik"
+      }
+    },
+    "understandingIntro": "Så här har jag förstått det från vårt samtal. Stämmer det inte, följ mina egna ord.",
+    "aiTerms": "Facktermer:"
   },
   "ui": {
     "status": {
@@ -189,8 +227,8 @@
       "sent": "✓ Skickat – AI jobbar"
     },
     "title": {
-      "idle": "@ ASKmessy",
-      "waiting": "⏸ @ ASKmessy – AI väntar"
+      "idle": "@ Type It Messy",
+      "waiting": "⏸ @ Type It Messy – AI väntar"
     },
     "banner": "⏸ AI:n står still och väntar på dig – inga tokens går åt medan du skriver. Tryck <b>Skicka</b> (Ctrl+Enter) när du är nöjd.",
     "history": {
@@ -205,7 +243,7 @@
     },
     "label": {
       "promptBudget": "Prompt ≤",
-      "promptBudgetTip": "Max längd på prompten. ASKmessy kapar det minst viktiga tills den ryms.",
+      "promptBudgetTip": "Max längd på prompten. Type It Messy kapar det minst viktiga tills den ryms.",
       "replyBudget": "Svar ≤",
       "replyBudgetTip": "AI:n instrueras att hålla sitt svar inom detta (per fas vid fasbygge).",
       "autoSend": "Auto-skicka",
@@ -237,7 +275,8 @@
       "priceIn": "Pris per 1M inmatnings-tokens (din valuta)",
       "priceOut": "Pris per 1M utmatnings-tokens (din valuta)",
       "mcpUrl": "MCP-adress för klienter som tar en länk",
-      "autoOpen": "Öppna det här fönstret av sig självt när jag skriver @ (stäng av för att granska först: öppna ASKmessy från genvägen när du är redo)"
+      "autoOpen": "Öppna det här fönstret av sig självt när jag skriver @ (stäng av för att granska först: öppna Type It Messy från genvägen när du är redo)",
+      "direct": "Skicka direkt utan fönster (Messy skriver om och svarar AI:n med en gång)"
     },
     "ph": {
       "role": "t.ex. senior Unity-utvecklare"
@@ -306,7 +345,8 @@
       "sent": "Skickat till AI ✓",
       "cancelled": "Avbrutet",
       "clipEmpty": "Urklipp är tomt",
-      "pasteHint": "Tryck Ctrl+V i rutan istället"
+      "pasteHint": "Tryck Ctrl+V i rutan istället",
+      "gone": "Den förfrågan finns inte längre."
     },
     "busy": {
       "ai": "✨ AI skriver om…",
@@ -355,7 +395,15 @@
         "name": "Bara städa",
         "hint": "Rättar och rensar, ändrar inte strukturen"
       },
-      "more": "Fler stilar…"
+      "more": "Fler stilar…",
+      "roleplay": {
+        "name": "Rollspel",
+        "hint": "Bygger rollspelsinstruktioner av din idé"
+      },
+      "expert": {
+        "name": "Expert",
+        "hint": "Ger AI:n en expertroll inom ditt område"
+      }
     },
     "trimStep": {
       "keepOriginal": "tog bort ursprunglig text",
@@ -408,7 +456,7 @@
       "clear": "Nollställ logg",
       "confirmClear": "Radera all loggad förbrukning?",
       "applied": "Budgetar satta från din plan",
-      "off": "Ange en månadsbudget ovan så följer ASKmessy din förbrukning och planerar resten av månaden.",
+      "off": "Ange en månadsbudget ovan så följer Type It Messy din förbrukning och planerar resten av månaden.",
       "used": "Förbrukat {used} av {amount} ({pct}%)",
       "time": "{pct}% av perioden har gått · {days} dagar kvar · nollställs {date}",
       "perDay": "Rättvis andel per dag: {perDay} · kvar idag: {today}",
@@ -435,7 +483,7 @@
       "chatPh": "vilken chatt/konversation",
       "ai": "AI",
       "you": "Du",
-      "pasteLabel": "Vad AI:n svarade (klistra in, eller så rapporterar AI:n själv). ASKmessy sparar en kort sammanfattning så din nästa uppföljning bygger på den:",
+      "pasteLabel": "Vad AI:n svarade (klistra in, eller så rapporterar AI:n själv). Type It Messy sparar en kort sammanfattning så din nästa uppföljning bygger på den:",
       "pastePh": "Klistra in AI:ns svar eller en sammanfattning…",
       "nextPh": "Återstår / nästa steg (valfritt)",
       "save": "Spara",
@@ -454,7 +502,8 @@
       "connect": "Koppla",
       "settings": "Inställningar",
       "howto": "Fråga Messy",
-      "styles": "Stilar"
+      "styles": "Stilar",
+      "packs": "Keyword"
     },
     "firstRun": {
       "text": "Inte kopplad till någon AI än.",
@@ -485,13 +534,13 @@
       "step3": "Starta om {app} och skriv sedan: @ säg hej",
       "step2chat": "Klistra in den som egna instruktioner, eller som första meddelandet i en chatt.",
       "step3chat": "Skriv @ före ett slarvigt meddelande: AI:n visar en färdig prompt och väntar på ditt \"kör\".",
-      "alt": "Vill du göra det själv? Windows: dubbelklicka på ASKmessy.bat. Alla system: node setup.js --client={id}",
-      "altLink": "Länken fungerar bara medan ASKmessy körs (det här fönstret).",
+      "alt": "Vill du göra det själv? Windows: dubbelklicka på TypeItMessy.bat. Alla system: node setup.js --client={id}",
+      "altLink": "Länken fungerar bara medan Type It Messy körs (det här fönstret).",
       "prompt": {
-        "agent": "Koppla den gratis MCP-servern ASKmessy till {app} åt mig.\n\nProgrammet finns på den här datorn (kräver Node.js 18 eller nyare): {dir}\n1. Kör i den mappen: node setup.js --client={id}\n2. Om mappen inte finns, kör först: git clone https://github.com/hugowallsten/askmessy.git och använd den mappen.\n3. Om setup.js inte klarar det, lägg till en MCP-server för hand i {app}: namn \"at\", kommando \"{node}\", argument [\"{server}\", \"--mcp\"].\n\nÄndra inget annat. Säg åt mig att starta om {app} när du är klar. Jag testar sedan genom att skriva: @ säg hej",
-        "config": "Koppla den gratis MCP-servern ASKmessy till {app} åt mig.\n\nLägg till den här posten i objektet \"mcpServers\" i filen {file} (skapa filen om den saknas, behåll alla befintliga poster, gör en säkerhetskopia först):\n\n{json}\n\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
-        "link": "Lägg till en MCP-server i {app}.\nTyp: Streamable HTTP\nNamn: at\nURL: {url}\n\n(ASKmessy måste köra på min dator, vilket den gör just nu.)\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
-        "chat": "Agera som ASKmessy. När mitt meddelande börjar med @ ska du INTE utföra det än. Skriv i stället om min slarviga text till en utmärkt prompt åt dig själv, med taggarna <role>, <task>, <context>, <constraints>, <steps> (faser om det är ett bygge), <output>. Behåll min avsikt och alla detaljer, rätta stavning och markera allt du antar som antagande. Ställ högst 3 korta frågor bara om något viktigt saknas. Visa den färdiga prompten i ett kodblock och vänta på mitt \"kör\" innan du gör uppgiften."
+        "agent": "Koppla den gratis MCP-servern Type It Messy till {app} åt mig.\n\nProgrammet finns på den här datorn (kräver Node.js 18 eller nyare): {dir}\n1. Kör i den mappen: node setup.js --client={id}\n2. Om mappen inte finns, kör först: git clone https://github.com/hugowallsten/typeitmessy.git och använd den mappen.\n3. Om setup.js inte klarar det, lägg till en MCP-server för hand i {app}: namn \"at\", kommando \"{node}\", argument [\"{server}\", \"--mcp\"].\n\nÄndra inget annat. Säg åt mig att starta om {app} när du är klar. Jag testar sedan genom att skriva: @ säg hej",
+        "config": "Koppla den gratis MCP-servern Type It Messy till {app} åt mig.\n\nLägg till den här posten i objektet \"mcpServers\" i filen {file} (skapa filen om den saknas, behåll alla befintliga poster, gör en säkerhetskopia först):\n\n{json}\n\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
+        "link": "Lägg till en MCP-server i {app}.\nTyp: Streamable HTTP\nNamn: at\nURL: {url}\n\n(Type It Messy måste köra på min dator, vilket den gör just nu.)\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
+        "chat": "Agera som Type It Messy. När mitt meddelande börjar med @ ska du INTE utföra det än. Skriv i stället om min slarviga text till en utmärkt prompt åt dig själv, med taggarna <role>, <task>, <context>, <constraints>, <steps> (faser om det är ett bygge), <output>. Behåll min avsikt och alla detaljer, rätta stavning och markera allt du antar som antagande. Ställ högst 3 korta frågor bara om något viktigt saknas. Visa den färdiga prompten i ett kodblock och vänta på mitt \"kör\" innan du gör uppgiften."
       },
       "testText": "@ säg hej"
     },
@@ -500,7 +549,7 @@
     },
     "styles": {
       "title": "Dina stilar",
-      "intro": "Välj hur Messy skriver om ett meddelande: skriv @messy- och ett stilord var som helst i meddelandet. Skriv @messy- för att se alla alternativ. Exempel:\nbästa CRM för en liten butik @messy-research\n@messy-write mejl till Anna\ninloggningen kraschar på mobilen @messy-bug",
+      "intro": "Välj hur Messy skriver om ett meddelande: skriv @messy och ett stilord var som helst i meddelandet. Skriv @messy för att se alla alternativ. Exempel:\nbästa CRM för en liten butik @messy research\n@messy write mejl till Anna\ninloggningen kraschar på mobilen @messy bug",
       "builtin": "Inbyggda",
       "add": "Lägg till en stil",
       "name": "Namn",
@@ -510,15 +559,15 @@
       "save": "Spara stil",
       "askAi": "Be min AI skriva en",
       "askCopied": "Kopierat. Klistra in i din AI-chatt och beskriv stilen du vill ha.",
-      "askPrompt": "Skapa en ASKmessy-stil åt mig med verktyget at_style. Skriv instruktionerna som en färdig promptmall och lägg {{text}} där mitt meddelande ska stå. Välj ett kort namn. Stilen jag vill ha:\n\n(beskriv här)",
+      "askPrompt": "Skapa en Type It Messy-stil åt mig med verktyget at_style. Skriv instruktionerna som en färdig promptmall och lägg {{text}} där mitt meddelande ska stå. Välj ett kort namn. Stilen jag vill ha:\n\n(beskriv här)",
       "empty": "Inga egna stilar än.",
       "delete": "Ta bort",
-      "saved": "Sparad. Använd den genom att lägga till @messy-{id} var som helst i meddelandet",
+      "saved": "Sparad. Använd den genom att lägga till @messy {id} var som helst i meddelandet",
       "err": "Lägg till ett namn och instruktioner."
     },
     "faq": {
       "title": "Fråga Messy",
-      "greeting": "Hej, jag är Messy. Fråga mig vad som helst om ASKmessy.",
+      "greeting": "Hej, jag är Messy. Fråga mig vad som helst om Type It Messy.",
       "placeholder": "Skriv en fråga...",
       "send": "Fråga",
       "suggested": "Prova att fråga",
@@ -529,13 +578,13 @@
       "guide": "Hela guiden på GitHub",
       "items": {
         "i01": {
-          "q": "Hur använder jag ASKmessy?",
+          "q": "Hur använder jag Type It Messy?",
           "a": "I din AI-chatt skriver du `@` framför ett slarvigt meddelande och skickar det. Det här fönstret öppnas med en tydlig version. Ändra om du vill och tryck sedan Skicka. Den går direkt tillbaka till din AI.",
           "k": "använda hur starta fungerar @ skriva meddelande grunder"
         },
         "i02": {
           "q": "Hur kopplar jag den till min AI?",
-          "a": "Windows: dubbelklicka på `ASKmessy.bat`. Mac eller Linux: kör `node setup.js` i mappen. Starta sedan om din AI-app. Funkar det inte? Öppna fliken Koppla, välj din app och kopiera den färdiga prompten till din AI.",
+          "a": "Windows: dubbelklicka på `TypeItMessy.bat`. Mac eller Linux: kör `node setup.js` i mappen. Starta sedan om din AI-app. Funkar det inte? Öppna fliken Koppla, välj din app och kopiera den färdiga prompten till din AI.",
           "k": "koppla installera setup claude cursor gemini codex lägga registrera"
         },
         "i03": {
@@ -550,27 +599,27 @@
         },
         "i05": {
           "q": "Lämnar min text datorn?",
-          "a": "Nej. ASKmessy körs på din dator och lyssnar bara lokalt. Ingenting skickas någonstans om du inte själv slår på den valfria AI-hjälpen i Inställningar.",
+          "a": "Nej. Type It Messy körs på din dator och lyssnar bara lokalt. Ingenting skickas någonstans om du inte själv slår på den valfria AI-hjälpen i Inställningar.",
           "k": "integritet privat data skickas lämnar moln säker lokalt offline"
         },
         "i06": {
           "q": "Fönstret öppnas inte när jag skriver @",
-          "a": "Starta om din AI-app och försök igen. Kolla att Inställningar har Öppna det här fönstret av sig självt påslaget. Du kan alltid öppna ASKmessy från genvägen på skrivbordet eller köra `ASKmessy.bat`. Din AI väntar tills du trycker Skicka.",
+          "a": "Starta om din AI-app och försök igen. Kolla att Inställningar har Öppna det här fönstret av sig självt påslaget. Du kan alltid öppna Type It Messy från genvägen på skrivbordet eller köra `TypeItMessy.bat`. Din AI väntar tills du trycker Skicka.",
           "k": "fönster öppnas poppar funkar inte trasig starta visas"
         },
         "i07": {
           "q": "Hur slutar fönstret poppa upp?",
-          "a": "Gå till Inställningar och stäng av Öppna det här fönstret av sig självt. Då väntar din AI tyst. Öppna ASKmessy från genvägen när du är redo att läsa och redigera.",
+          "a": "Gå till Inställningar och stäng av Öppna det här fönstret av sig självt. Då väntar din AI tyst. Öppna Type It Messy från genvägen när du är redo att läsa och redigera.",
           "k": "poppa popup automatiskt öppna fönster granska sluta dölja stänga av"
         },
         "i08": {
           "q": "Vad är stilar?",
-          "a": "En stil talar om för Messy hur ditt meddelande ska skrivas om. Skriv `@messy-` och ett stilord var som helst i meddelandet, till exempel `bästa CRM för en liten butik @messy-research` eller `@messy-bug inloggningen kraschar`. Skriv `@messy-` i ASKmessy-fönstret för att se alla alternativ. Inbyggda: auto, build, claude, write, risen, quick, bug, research, think, clean. Din AI ser samma lista.",
+          "a": "En stil talar om för Messy hur ditt meddelande ska skrivas om. Skriv `@messy ` och ett stilord var som helst i meddelandet, till exempel `bästa CRM för en liten butik @messy research` eller `@messy bug inloggningen kraschar`. Skriv `@messy ` i Type It Messy-fönstret för att se alla alternativ. Inbyggda: auto, build, claude, write, risen, quick, bug, research, think, clean. Din AI ser samma lista.",
           "k": "stil stilar mall mallar research bug write prefix"
         },
         "i09": {
           "q": "Hur gör jag en egen stil?",
-          "a": "Be din AI: Skapa en ASKmessy-stil som heter veckorapport. Den sparar den med verktyget at_style. Eller öppna fliken Stilar, ge den ett namn och skriv instruktionerna med `{{text}}` där ditt meddelande ska stå. Skriv sedan `@messy-veckorapport dina anteckningar`.",
+          "a": "Be din AI: Skapa en Type It Messy-stil som heter veckorapport. Den sparar den med verktyget at_style. Eller öppna fliken Stilar, ge den ett namn och skriv instruktionerna med `{{text}}` där ditt meddelande ska stå. Skriv sedan `@messy veckorapport dina anteckningar`.",
           "k": "egen egna skapa göra ny stil mall stilar skriva"
         },
         "i10": {
@@ -585,12 +634,12 @@
         },
         "i12": {
           "q": "Hur sätter jag en tokenbudget?",
-          "a": "Öppna fliken Budget. Sätt gränser för Prompt och Svar, så trimmar ASKmessy de minst viktiga delarna så det ryms. Lägg in din modells priser för att se kostnaden.",
+          "a": "Öppna fliken Budget. Sätt gränser för Prompt och Svar, så trimmar Type It Messy de minst viktiga delarna så det ryms. Lägg in din modells priser för att se kostnaden.",
           "k": "token budget gräns gränser trimma kostnad pris max längd kort"
         },
         "i13": {
           "q": "Hur fungerar månadsbudgeten?",
-          "a": "I fliken Budget anger du din plan i pengar eller tokens och återställningsdag. ASKmessy räknar det du skickar, visar hur mycket som är använt och föreslår ett dagligt belopp så att det räcker hela månaden. Kryssa i Auto-anpassa så följer gränserna din plan.",
+          "a": "I fliken Budget anger du din plan i pengar eller tokens och återställningsdag. Type It Messy räknar det du skickar, visar hur mycket som är använt och föreslår ett dagligt belopp så att det räcker hela månaden. Kryssa i Auto-anpassa så följer gränserna din plan.",
           "k": "månad månadsbudget plan budget användning dagar dagligen kvar procent använt"
         },
         "i14": {
@@ -615,17 +664,17 @@
         },
         "i18": {
           "q": "Var sparas min data?",
-          "a": "I en mapp som heter .askmessy i din hemmapp: inställningar, användning, projekt och dina egna stilar. Radera mappen för att nollställa allt. Inget sparas online.",
+          "a": "I en mapp som heter .typeitmessy i din hemmapp: inställningar, användning, projekt och dina egna stilar. Radera mappen för att nollställa allt. Inget sparas online.",
           "k": "data sparas var mapp filer inställningar nollställa radera historik"
         },
         "i19": {
-          "q": "Hur uppdaterar jag ASKmessy?",
-          "a": "Ladda ner senaste versionen från GitHub (eller kör git pull) och kör sedan `ASKmessy.bat` eller `node setup.js` igen. Dina inställningar och stilar finns kvar.",
+          "q": "Hur uppdaterar jag Type It Messy?",
+          "a": "Ladda ner senaste versionen från GitHub (eller kör git pull) och kör sedan `TypeItMessy.bat` eller `node setup.js` igen. Dina inställningar och stilar finns kvar.",
           "k": "uppdatera uppgradera ny version senaste hämta ladda"
         },
         "i20": {
           "q": "Porten är upptagen eller den startar inte",
-          "a": "ASKmessy provar nästa lediga port själv. Kontrollera att Node.js 18 eller nyare är installerat och kör `ASKmessy.bat` igen. Vill du välja port sätter du PM_PORT.",
+          "a": "Type It Messy provar nästa lediga port själv. Kontrollera att Node.js 18 eller nyare är installerat och kör `TypeItMessy.bat` igen. Vill du välja port sätter du PM_PORT.",
           "k": "port upptagen starta startar inte fel node installera kraschar"
         },
         "i21": {
@@ -640,10 +689,54 @@
         },
         "i23": {
           "q": "Jag hittade en bugg eller vill ha en funktion",
-          "a": "Tack. Öppna ett ärende på GitHub-sidan för ASKmessy och beskriv vad som hände. Skärmdumpar hjälper.",
+          "a": "Tack. Öppna ett ärende på GitHub-sidan för Type It Messy och beskriv vad som hände. Skärmdumpar hjälper.",
           "k": "bugg ärende rapportera funktion önskemål problem github feedback förslag hjälp"
+        },
+        "when": {
+          "q": "När ska jag använda vad?",
+          "k": "när använda vad vilken funktion stil hjälp instruktioner lista",
+          "a": "Skriv `@messy` och sedan ett ord. `build` = bygga nytt, `bug` = något är trasigt, `write` = mejl och texter, `research` = fakta med källor, `expert` = yrkesmässigt utförande, `roleplay` = öva samtal, `clean` = bara rätta språket, `direkt` = utan fönster. Osäker? Skriv bara `@messy din text`. Hela listan får du med `@messy lista`."
         }
       }
+    },
+    "packs": {
+      "intro": "Välj din bransch, så översätter Messy vardagsord till rätt facktermer.",
+      "active": "Jag jobbar med",
+      "none": "Ingen bransch",
+      "count": "Antal termer: {n}",
+      "watch": "Håll koll på:",
+      "delete": "Ta bort paketet",
+      "add": "Lägg till egna ord",
+      "name": "Bransch",
+      "namePh": "restaurang",
+      "words": "Ord (ett per rad)",
+      "wordsPh": "term = vardagsfras, vardagsfras | förklaring\n! något att hålla koll på",
+      "file": "Eller läs in en fil",
+      "save": "Spara och använd",
+      "saved": "Sparat: {n} termer.",
+      "err": "Kunde inte spara.",
+      "askAi": "Be min AI skapa orden",
+      "askCopied": "Kopierat. Klistra in i din AI-chatt och skriv din bransch.",
+      "found": "Hittade termer:",
+      "remove": "Ta bort den här termen",
+      "askPrompt": "Skapa ett Type It Messy-ordpaket med verktyget at_pack. Ta facktermer som påverkar vad som byggs eller levereras, vardagsfraserna jag kan tänkas skriva istället, och vad man lätt glömmer att hålla koll på. Aktivera det sedan. Min bransch:\n\n(beskriv här)"
+    },
+    "when": {
+      "auto": "när du inte vet vad du ska välja",
+      "build": "när något nytt ska byggas, en app, sida eller funktion",
+      "claude": "för vanliga uppgifter till Claude som behöver tydlig struktur",
+      "write": "för mejl, inlägg och andra texter till en mottagare",
+      "risen": "för analys och planer med flera steg",
+      "quick": "för små snabba saker där korthet räcker",
+      "bug": "när något är trasigt eller ger fel",
+      "research": "när du behöver fakta med källor",
+      "think": "för kluriga beslut och problem som kräver eftertanke",
+      "roleplay": "när du vill öva ett samtal eller spela en scen",
+      "expert": "när du vill ha ett yrkesmässigt utförande, till exempel design. Inte för rena faktafrågor",
+      "clean": "när texten bara ska rättas, inte byggas ut",
+      "direct": "när du inte vill se fönstret utan få svar direkt",
+      "list": "för att se den här listan",
+      "keyword": "för att se eller byta bransch"
     }
   },
   "setup": {
@@ -659,14 +752,14 @@
     "shortcutOnlyWin": "– Genväg skapas bara på Windows. Starta appen med: node server.js --app",
     "shortcutErr": "✗ Genväg: {msg}",
     "done": "Klart. Skriv:  @ din slarviga text",
-    "launching": "Startar ASKmessy...",
-    "appHint": "Appen finns nu som \"ASKmessy\" på skrivbordet och i Startmenyn.",
-    "promptDesc": "Öppna ASKmessy och förfina din prompt innan den körs",
+    "launching": "Startar Type It Messy...",
+    "appHint": "Appen finns nu som \"Type It Messy\" på skrivbordet och i Startmenyn.",
+    "promptDesc": "Öppna Type It Messy och förfina din prompt innan den körs",
     "promptArgText": "Din slarviga text",
     "clientOk": "✓ {name}: \"at\" tillagd i {file} (backup: .bak). Starta om {name}.",
     "clientOkCli": "✓ {name}: \"at\" tillagd. Starta om {name}.",
     "clientMissing": "– {name} hittades inte (hoppar över).",
     "clientErr": "✗ {name}: {msg}",
-    "urlHint": "Andra MCP-klienter: peka dem på kommandot ovan, eller på länken http://127.0.0.1:4747/mcp medan ASKmessy körs. Se docs/CONNECT.md."
+    "urlHint": "Andra MCP-klienter: peka dem på kommandot ovan, eller på länken http://127.0.0.1:4747/mcp medan Type It Messy körs. Se docs/CONNECT.md."
   }
 }

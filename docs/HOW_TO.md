@@ -1,12 +1,12 @@
-# How to use ASKmessy
+# How to use Type It Messy
 
-ASKmessy turns a rough message into a clear prompt **before** it reaches your AI. English is the default language. Change it any time with the language menu in the top bar.
+Type It Messy turns a rough message into a clear prompt **before** it reaches your AI. English is the default language. Change it any time with the language menu in the top bar.
 
 ## 1. Install (once, about 2 minutes)
 
 ```bash
-git clone https://github.com/hugowallsten/askmessy
-cd askmessy
+git clone https://github.com/hugowallsten/typeitmessy
+cd typeitmessy
 node setup.js
 ```
 
@@ -32,11 +32,11 @@ No terminal? Open the app, go to the **Connect** tab, pick your AI app and copy 
 
 ## 4. Pick a style, or make your own
 
-Write `@messy-` and a style word anywhere in your message, with no spaces: `best CRM @messy-research`, `login crashes @messy-bug`. In the ASKmessy window, typing `@messy-` shows a list of every option. Styles: auto, build, claude, write, risen, quick, bug, research, think, clean. To make your own, ask your AI: "Make an ASKmessy style called weekly report". It saves it, and you use it with `your notes @messy-weekly-report`. See and edit them in the **Styles** tab.
+Write `@messy ` and a style word anywhere in your message, with no spaces: `best CRM @messy research`, `login crashes @messy bug`. In the Type It Messy window, typing `@messy ` shows a list of every option. Styles: auto, build, claude, write, risen, quick, bug, research, think, clean. To make your own, ask your AI: "Make an Type It Messy style called weekly report". It saves it, and you use it with `your notes @messy weekly-report`. See and edit them in the **Styles** tab.
 
 ## 5. Review before the window pops up
 
-Settings has **Open this window by itself**. Turn it off to open ASKmessy yourself from the desktop shortcut, read your prompt first, and then press Send.
+Settings has **Open this window by itself**. Turn it off to open Type It Messy yourself from the desktop shortcut, read your prompt first, and then press Send.
 
 ## 6. Change the language
 
@@ -46,7 +46,7 @@ Use the language menu in the top bar. Ready now: English and Swedish. To add you
 
 - **The window does not open:** restart your AI app, then type `@` again.
 - **Nothing is connected:** run `node setup.js` again, or use the Connect tab.
-- **Port busy:** ASKmessy tries the next free port automatically. Set `PM_PORT` to choose one.
+- **Port busy:** Type It Messy tries the next free port automatically. Set `PM_PORT` to choose one.
 - **Everything stays on your computer.** Nothing is sent anywhere unless you turn on an optional AI helper yourself.
 
 **Questions?** Click Messy in the bottom right corner of the app. He answers from built-in help and folds down again when you click him.

@@ -1,0 +1,901 @@
+{
+ "id": "webb",
+ "name": {
+  "sv": "Webb- och appdesign",
+  "en": "Web and app design"
+ },
+ "watch": {
+  "sv": [
+   "Funkar på mobil (från 360 px bredd) och på stor skärm",
+   "Laddar-, tom- och felläge finns för allt som hämtar data",
+   "Går att använda med tangentbord och har synlig fokusmarkering",
+   "Animationer är korta och respekterar inställningen för minskad rörelse"
+  ],
+  "en": [
+   "Works on mobile (360 px wide and up) and on large screens",
+   "Loading, empty and error states exist for everything that fetches data",
+   "Usable by keyboard with a visible focus indicator",
+   "Animations are short and respect the reduced-motion setting"
+  ]
+ },
+ "terms": [
+  {
+   "term": "spring animation",
+   "say": {
+    "sv": [
+     "studsar",
+     "studsa lite",
+     "fjädrar"
+    ],
+    "en": [
+     "bounces",
+     "bouncy"
+    ]
+   },
+   "explain": {
+    "sv": "rörelse som studsar lite förbi och lägger sig",
+    "en": "motion that overshoots slightly and settles"
+   }
+  },
+  {
+   "term": "fade-in",
+   "say": {
+    "sv": [
+     "tonas in",
+     "tona in",
+     "dyker upp mjukt"
+    ],
+    "en": [
+     "fade in",
+     "appear softly"
+    ]
+   },
+   "explain": {
+    "sv": "elementet går från osynligt till synligt",
+    "en": "element goes from invisible to visible"
+   }
+  },
+  {
+   "term": "slide-in transition",
+   "say": {
+    "sv": [
+     "glider in",
+     "glida in"
+    ],
+    "en": [
+     "slides in",
+     "slide in"
+    ]
+   },
+   "explain": {
+    "sv": "innehåll rör sig in från en kant",
+    "en": "content moves in from an edge"
+   }
+  },
+  {
+   "term": "scroll-triggered animation",
+   "say": {
+    "sv": [
+     "händer när man scrollar",
+     "dyker upp när man scrollar"
+    ],
+    "en": [
+     "animate on scroll",
+     "appears when you scroll"
+    ]
+   },
+   "explain": {
+    "sv": "animation startar när delen syns",
+    "en": "animation starts when the section enters view"
+   }
+  },
+  {
+   "term": "parallax scrolling",
+   "say": {
+    "sv": [
+     "bakgrunden rör sig långsammare",
+     "djupkänsla när man scrollar"
+    ],
+    "en": [
+     "background moves slower"
+    ]
+   },
+   "explain": {
+    "sv": "lager rör sig i olika hastighet",
+    "en": "layers move at different speeds"
+   }
+  },
+  {
+   "term": "hover state",
+   "say": {
+    "sv": [
+     "när man håller musen över",
+     "när musen är över"
+    ],
+    "en": [
+     "when you hover",
+     "mouse over"
+    ]
+   },
+   "explain": {
+    "sv": "utseende när pekaren är över elementet",
+    "en": "look when the pointer is over the element"
+   }
+  },
+  {
+   "term": "pressed (active) state",
+   "say": {
+    "sv": [
+     "när man trycker",
+     "när man klickar på den"
+    ],
+    "en": [
+     "when you press",
+     "when clicked"
+    ]
+   },
+   "explain": {
+    "sv": "direkt visuell respons vid tryck",
+    "en": "immediate visual feedback on press"
+   }
+  },
+  {
+   "term": "skeleton loading",
+   "say": {
+    "sv": [
+     "gråa rutor medan det laddar",
+     "grå platshållare"
+    ],
+    "en": [
+     "grey boxes while loading",
+     "placeholder while loading"
+    ]
+   },
+   "explain": {
+    "sv": "platshållare i innehållets form under laddning",
+    "en": "placeholders shaped like the content while loading"
+   }
+  },
+  {
+   "term": "loading spinner",
+   "say": {
+    "sv": [
+     "snurrande hjul",
+     "snurrar medan den laddar"
+    ],
+    "en": [
+     "spinning wheel",
+     "spinner"
+    ]
+   },
+   "explain": {
+    "sv": "visar att något pågår",
+    "en": "shows that work is in progress"
+   }
+  },
+  {
+   "term": "optimistic UI",
+   "say": {
+    "sv": [
+     "känns direkt",
+     "visas direkt innan det sparats"
+    ],
+    "en": [
+     "feel instant",
+     "show before saved"
+    ]
+   },
+   "explain": {
+    "sv": "gränssnittet uppdateras före serversvaret",
+    "en": "UI updates before the server answers"
+   }
+  },
+  {
+   "term": "lazy loading",
+   "say": {
+    "sv": [
+     "ladda bilder först när man ser dem",
+     "ladda senare"
+    ],
+    "en": [
+     "load images later",
+     "load when visible"
+    ]
+   },
+   "explain": {
+    "sv": "innehåll hämtas när det behövs",
+    "en": "content is fetched when needed"
+   }
+  },
+  {
+   "term": "toast notification",
+   "say": {
+    "sv": [
+     "liten ruta som försvinner",
+     "litet meddelande i hörnet"
+    ],
+    "en": [
+     "small popup that disappears",
+     "message in the corner"
+    ]
+   },
+   "explain": {
+    "sv": "kort meddelande som försvinner av sig självt",
+    "en": "short message that dismisses itself"
+   }
+  },
+  {
+   "term": "modal dialog",
+   "say": {
+    "sv": [
+     "ruta som poppar upp",
+     "popup mitt på skärmen"
+    ],
+    "en": [
+     "popup box",
+     "popup in the middle"
+    ]
+   },
+   "explain": {
+    "sv": "fönster som kräver svar innan man fortsätter",
+    "en": "window that must be answered before continuing"
+   }
+  },
+  {
+   "term": "bottom sheet",
+   "say": {
+    "sv": [
+     "kommer upp underifrån",
+     "meny nerifrån"
+    ],
+    "en": [
+     "comes up from the bottom",
+     "menu from the bottom"
+    ]
+   },
+   "explain": {
+    "sv": "panel som glider upp från nederkanten",
+    "en": "panel that slides up from the bottom edge"
+   }
+  },
+  {
+   "term": "tooltip",
+   "say": {
+    "sv": [
+     "liten förklaring när man håller över",
+     "hjälptext vid musen"
+    ],
+    "en": [
+     "little explanation on hover",
+     "help bubble"
+    ]
+   },
+   "explain": {
+    "sv": "kort förklaring vid ett element",
+    "en": "short explanation next to an element"
+   }
+  },
+  {
+   "term": "dropdown menu",
+   "say": {
+    "sv": [
+     "rullgardinsmeny",
+     "lista som fälls ner"
+    ],
+    "en": [
+     "drop down list",
+     "list that opens downward"
+    ]
+   },
+   "explain": {
+    "sv": "lista som öppnas vid klick",
+    "en": "list that opens on click"
+   }
+  },
+  {
+   "term": "accordion",
+   "say": {
+    "sv": [
+     "frågor som fälls ut",
+     "fäll ut och ihop"
+    ],
+    "en": [
+     "questions that expand",
+     "expand and collapse"
+    ]
+   },
+   "explain": {
+    "sv": "rubriker som öppnar sitt innehåll",
+    "en": "headings that open their content"
+   }
+  },
+  {
+   "term": "carousel",
+   "say": {
+    "sv": [
+     "bilder man bläddrar",
+     "bildspel",
+     "swipea mellan bilder"
+    ],
+    "en": [
+     "swipe between images",
+     "slideshow"
+    ]
+   },
+   "explain": {
+    "sv": "innehåll man bläddrar i sidled",
+    "en": "content you page through sideways"
+   }
+  },
+  {
+   "term": "hamburger menu",
+   "say": {
+    "sv": [
+     "tre streck",
+     "meny med streck"
+    ],
+    "en": [
+     "three lines menu",
+     "three lines"
+    ]
+   },
+   "explain": {
+    "sv": "ikon som öppnar navigationen på mobil",
+    "en": "icon that opens navigation on mobile"
+   }
+  },
+  {
+   "term": "sticky header",
+   "say": {
+    "sv": [
+     "menyn följer med",
+     "menyn stannar kvar upp",
+     "fast meny"
+    ],
+    "en": [
+     "menu follows",
+     "header stays on top"
+    ]
+   },
+   "explain": {
+    "sv": "sidhuvudet syns även när man scrollar",
+    "en": "header stays visible while scrolling"
+   }
+  },
+  {
+   "term": "breadcrumbs",
+   "say": {
+    "sv": [
+     "visar var man är",
+     "sökväg högst upp"
+    ],
+    "en": [
+     "shows where you are",
+     "path at the top"
+    ]
+   },
+   "explain": {
+    "sv": "länkkedja från startsidan hit",
+    "en": "link trail from the home page"
+   }
+  },
+  {
+   "term": "infinite scroll",
+   "say": {
+    "sv": [
+     "laddar mer när man scrollar",
+     "tar aldrig slut"
+    ],
+    "en": [
+     "load more as you scroll",
+     "endless scroll"
+    ]
+   },
+   "explain": {
+    "sv": "nytt innehåll fylls på vid botten",
+    "en": "new content loads at the bottom"
+   }
+  },
+  {
+   "term": "pagination",
+   "say": {
+    "sv": [
+     "sida 1 2 3",
+     "dela upp i sidor"
+    ],
+    "en": [
+     "page numbers",
+     "split into pages"
+    ]
+   },
+   "explain": {
+    "sv": "innehåll delat i numrerade sidor",
+    "en": "content split into numbered pages"
+   }
+  },
+  {
+   "term": "hero section",
+   "say": {
+    "sv": [
+     "stora delen högst upp",
+     "första man ser"
+    ],
+    "en": [
+     "big part at the top",
+     "first thing you see"
+    ]
+   },
+   "explain": {
+    "sv": "första blocket med rubrik och knapp",
+    "en": "first block with headline and button"
+   }
+  },
+  {
+   "term": "call to action (CTA)",
+   "say": {
+    "sv": [
+     "knappen man ska trycka på",
+     "få folk att klicka"
+    ],
+    "en": [
+     "button people should click",
+     "get people to click"
+    ]
+   },
+   "explain": {
+    "sv": "tydlig huvudhandling på sidan",
+    "en": "clear primary action on the page"
+   }
+  },
+  {
+   "term": "card layout",
+   "say": {
+    "sv": [
+     "rutor med innehåll",
+     "saker i boxar"
+    ],
+    "en": [
+     "boxes with content",
+     "items in boxes"
+    ]
+   },
+   "explain": {
+    "sv": "innehåll grupperat i kort",
+    "en": "content grouped into cards"
+   }
+  },
+  {
+   "term": "responsive grid",
+   "say": {
+    "sv": [
+     "rutor bredvid varandra",
+     "anpassar sig efter skärmen"
+    ],
+    "en": [
+     "side by side boxes",
+     "adapts to the screen"
+    ]
+   },
+   "explain": {
+    "sv": "kolumner som bryts om efter bredd",
+    "en": "columns that reflow with width"
+   }
+  },
+  {
+   "term": "mobile-first responsive design",
+   "say": {
+    "sv": [
+     "funkar på mobil",
+     "ska gå på telefonen",
+     "mobilanpassad"
+    ],
+    "en": [
+     "works on mobile",
+     "works on phones"
+    ]
+   },
+   "explain": {
+    "sv": "designa för liten skärm först",
+    "en": "design for small screens first"
+   }
+  },
+  {
+   "term": "whitespace",
+   "say": {
+    "sv": [
+     "mer luft",
+     "inte så trångt",
+     "känns plottrigt"
+    ],
+    "en": [
+     "more breathing room",
+     "too crowded",
+     "cluttered"
+    ]
+   },
+   "explain": {
+    "sv": "tomrum som ger innehållet plats",
+    "en": "empty space that lets content breathe"
+   }
+  },
+  {
+   "term": "visual hierarchy",
+   "say": {
+    "sv": [
+     "man vet inte var man ska titta",
+     "viktigaste ska synas"
+    ],
+    "en": [
+     "dont know where to look",
+     "most important stands out"
+    ]
+   },
+   "explain": {
+    "sv": "storlek och kontrast visar vad som är viktigast",
+    "en": "size and contrast show what matters most"
+   }
+  },
+  {
+   "term": "contrast ratio (WCAG AA)",
+   "say": {
+    "sv": [
+     "svårt att läsa",
+     "texten syns dåligt"
+    ],
+    "en": [
+     "hard to read",
+     "text barely visible"
+    ]
+   },
+   "explain": {
+    "sv": "tillräcklig skillnad mellan text och bakgrund",
+    "en": "enough difference between text and background"
+   }
+  },
+  {
+   "term": "dark mode",
+   "say": {
+    "sv": [
+     "mörkt läge",
+     "mörkt tema",
+     "svart bakgrund"
+    ],
+    "en": [
+     "dark theme",
+     "black background"
+    ]
+   },
+   "explain": {
+    "sv": "mörkt färgschema, gärna efter systemvalet",
+    "en": "dark colour scheme, ideally following the system"
+   }
+  },
+  {
+   "term": "glassmorphism",
+   "say": {
+    "sv": [
+     "frostat glas",
+     "genomskinlig suddig"
+    ],
+    "en": [
+     "frosted glass",
+     "see through blurry"
+    ]
+   },
+   "explain": {
+    "sv": "halvgenomskinlig yta med oskärpa bakom",
+    "en": "translucent surface with background blur"
+   }
+  },
+  {
+   "term": "gradient",
+   "say": {
+    "sv": [
+     "färger som går ihop",
+     "tonad färg"
+    ],
+    "en": [
+     "colors blend",
+     "color fade"
+    ]
+   },
+   "explain": {
+    "sv": "mjuk övergång mellan färger",
+    "en": "smooth transition between colours"
+   }
+  },
+  {
+   "term": "drop shadow (elevation)",
+   "say": {
+    "sv": [
+     "skugga under",
+     "ser ut att sväva"
+    ],
+    "en": [
+     "shadow under",
+     "looks floating"
+    ]
+   },
+   "explain": {
+    "sv": "skugga som lyfter fram ett element",
+    "en": "shadow that lifts an element"
+   }
+  },
+  {
+   "term": "rounded corners (border radius)",
+   "say": {
+    "sv": [
+     "runda hörn",
+     "rundade kanter"
+    ],
+    "en": [
+     "round corners",
+     "rounded edges"
+    ]
+   },
+   "explain": {
+    "sv": "hörnens radie",
+    "en": "radius of the corners"
+   }
+  },
+  {
+   "term": "inline form validation",
+   "say": {
+    "sv": [
+     "säger fel direkt när man skriver",
+     "visa vad som är fel i formuläret"
+    ],
+    "en": [
+     "show errors while typing",
+     "tell what is wrong in the form"
+    ]
+   },
+   "explain": {
+    "sv": "felmeddelanden vid fältet direkt",
+    "en": "error messages next to the field right away"
+   }
+  },
+  {
+   "term": "empty state",
+   "say": {
+    "sv": [
+     "när det inte finns något än",
+     "tom sida första gången"
+    ],
+    "en": [
+     "when there is nothing yet",
+     "empty first time"
+    ]
+   },
+   "explain": {
+    "sv": "vy som förklarar och föreslår nästa steg",
+    "en": "view that explains and suggests a next step"
+   }
+  },
+  {
+   "term": "onboarding flow",
+   "say": {
+    "sv": [
+     "första gången man öppnar",
+     "guide för nya"
+    ],
+    "en": [
+     "first time opening",
+     "guide for new users"
+    ]
+   },
+   "explain": {
+    "sv": "introduktion för nya användare",
+    "en": "introduction for new users"
+   }
+  },
+  {
+   "term": "autocomplete",
+   "say": {
+    "sv": [
+     "föreslår medan man skriver",
+     "fyller i själv"
+    ],
+    "en": [
+     "suggests while typing",
+     "fills in itself"
+    ]
+   },
+   "explain": {
+    "sv": "förslag visas under skrivandet",
+    "en": "suggestions appear while typing"
+   }
+  },
+  {
+   "term": "debounce",
+   "say": {
+    "sv": [
+     "söker för varje bokstav",
+     "vänta tills man slutat skriva"
+    ],
+    "en": [
+     "searches every letter",
+     "wait until done typing"
+    ]
+   },
+   "explain": {
+    "sv": "vänta med anropet tills skrivandet pausar",
+    "en": "delay the call until typing pauses"
+   }
+  },
+  {
+   "term": "drag and drop",
+   "say": {
+    "sv": [
+     "dra och släppa",
+     "flytta runt med musen"
+    ],
+    "en": [
+     "drag and drop",
+     "move around with the mouse"
+    ]
+   },
+   "explain": {
+    "sv": "flytta objekt genom att dra",
+    "en": "move items by dragging"
+   }
+  },
+  {
+   "term": "swipe gesture",
+   "say": {
+    "sv": [
+     "svepa bort",
+     "swipea för att ta bort"
+    ],
+    "en": [
+     "swipe away",
+     "swipe to delete"
+    ]
+   },
+   "explain": {
+    "sv": "handling med ett svep på pekskärm",
+    "en": "action by swiping on touch screens"
+   }
+  },
+  {
+   "term": "haptic feedback",
+   "say": {
+    "sv": [
+     "vibrerar till",
+     "känns när man trycker"
+    ],
+    "en": [
+     "vibrates",
+     "feel it when pressing"
+    ]
+   },
+   "explain": {
+    "sv": "kort vibration som bekräftelse",
+    "en": "short vibration as confirmation"
+   }
+  },
+  {
+   "term": "authentication",
+   "say": {
+    "sv": [
+     "logga in",
+     "inloggning",
+     "skapa konto"
+    ],
+    "en": [
+     "log in",
+     "sign in",
+     "create account"
+    ]
+   },
+   "explain": {
+    "sv": "verifiera vem användaren är",
+    "en": "verify who the user is"
+   }
+  },
+  {
+   "term": "OAuth social login",
+   "say": {
+    "sv": [
+     "logga in med google",
+     "logga in med apple"
+    ],
+    "en": [
+     "sign in with google",
+     "sign in with apple"
+    ]
+   },
+   "explain": {
+    "sv": "inloggning via ett befintligt konto",
+    "en": "sign-in through an existing account"
+   }
+  },
+  {
+   "term": "data persistence",
+   "say": {
+    "sv": [
+     "sparas när man stänger",
+     "försvinner när man laddar om"
+    ],
+    "en": [
+     "saved after closing",
+     "disappears on reload"
+    ]
+   },
+   "explain": {
+    "sv": "data finns kvar mellan besök",
+    "en": "data survives between visits"
+   }
+  },
+  {
+   "term": "caching",
+   "say": {
+    "sv": [
+     "laddar samma sak om och om",
+     "spara så det går snabbare"
+    ],
+    "en": [
+     "loads the same thing again",
+     "store so it is faster"
+    ]
+   },
+   "explain": {
+    "sv": "återanvänd redan hämtad data",
+    "en": "reuse data already fetched"
+   }
+  },
+  {
+   "term": "real-time updates (WebSocket)",
+   "say": {
+    "sv": [
+     "uppdateras live",
+     "syns direkt för andra"
+    ],
+    "en": [
+     "updates live",
+     "others see it right away"
+    ]
+   },
+   "explain": {
+    "sv": "servern skickar ändringar direkt",
+    "en": "server pushes changes immediately"
+   }
+  },
+  {
+   "term": "SEO metadata",
+   "say": {
+    "sv": [
+     "synas på google",
+     "hittas på google"
+    ],
+    "en": [
+     "show up on google",
+     "found on google"
+    ]
+   },
+   "explain": {
+    "sv": "titel, beskrivning och struktur för sökmotorer",
+    "en": "title, description and structure for search engines"
+   }
+  },
+  {
+   "term": "accessibility (a11y)",
+   "say": {
+    "sv": [
+     "funka för alla",
+     "skärmläsare",
+     "bara med tangentbord"
+    ],
+    "en": [
+     "works for everyone",
+     "screen reader",
+     "keyboard only"
+    ]
+   },
+   "explain": {
+    "sv": "användbar med tangentbord och skärmläsare",
+    "en": "usable with keyboard and screen reader"
+   }
+  }
+ ]
+}

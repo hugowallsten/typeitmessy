@@ -1,12 +1,12 @@
-# Connect ASKmessy to any AI
+# Connect Type It Messy to any AI
 
-ASKmessy is a standard **MCP server** (Model Context Protocol), so it works with any app that supports MCP tools, whichever model is behind it: Claude, GPT, Gemini, Llama, Mistral, Qwen, DeepSeek and others. The server never talks to a model itself. Your AI app calls the tool `at`, the window opens, and the finished prompt goes back as the tool result.
+Type It Messy is a standard **MCP server** (Model Context Protocol), so it works with any app that supports MCP tools, whichever model is behind it: Claude, GPT, Gemini, Llama, Mistral, Qwen, DeepSeek and others. The server never talks to a model itself. Your AI app calls the tool `at`, the window opens, and the finished prompt goes back as the tool result.
 
 > **Honest status:** the setup below was tested with Claude (Desktop and Code) and with simulated MCP clients over both transports. The other apps use the same standard, and `setup.js` writes their documented config files, but we have not tested each app ourselves. If one fails, please open an issue.
 
 ## The fastest way
 
-Open ASKmessy, click **Connect**, pick your app and copy the prompt. Paste it into that AI. Done. (Nothing to type, the prompt contains your real paths.)
+Open Type It Messy, click **Connect**, pick your app and copy the prompt. Paste it into that AI. Done. (Nothing to type, the prompt contains your real paths.)
 
 ## The command-line way
 
@@ -19,17 +19,17 @@ It looks for: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Gemini CLI
 
 ## What your AI is asked to do
 
-The tool `at` opens the window. A second tool, `at_report`, lets the AI tell ASKmessy what it did, so follow-up prompts in the same line know the state (see "Follow-up lines" in the README). Both are described to the model in the tool definitions and in the tool result, so nothing needs configuring. Models that do not call `at_report` still work: paste the answer into the line instead.
+The tool `at` opens the window. A second tool, `at_report`, lets the AI tell Type It Messy what it did, so follow-up prompts in the same line know the state (see "Follow-up lines" in the README). Both are described to the model in the tool definitions and in the tool result, so nothing needs configuring. Models that do not call `at_report` still work: paste the answer into the line instead.
 
 ## Two ways to connect (pick what your app supports)
 
-**A. Command (stdio), the most common.** The app starts ASKmessy itself:
+**A. Command (stdio), the most common.** The app starts Type It Messy itself:
 
 ```json
-{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/askmessy/server.js", "--mcp"] } } }
+{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/typeitmessy/server.js", "--mcp"] } } }
 ```
 
-**B. Link (Streamable HTTP).** For apps that only take a URL. Start ASKmessy first (`npm run app`, or the desktop shortcut), then give the app this address:
+**B. Link (Streamable HTTP).** For apps that only take a URL. Start Type It Messy first (`npm run app`, or the desktop shortcut), then give the app this address:
 
 ```
 http://127.0.0.1:4747/mcp
@@ -50,8 +50,8 @@ http://127.0.0.1:4747/mcp
 | Codex CLI | `codex mcp add at -- node /path/server.js --mcp` |
 | LM Studio | `~/.lmstudio/mcp.json` (Program tab, Edit mcp.json): snippet A. Works with any local model that supports tool calling |
 | Cline / Continue / Zed / others | Add a stdio MCP server with the command `node` and the arguments from snippet A (each app names the fields a little differently) |
-| Apps that need a public https link (some web chat apps) | Not supported directly, because ASKmessy is local on purpose. A tunnel would expose your machine, so we do not recommend it |
-| Ollama / llama.cpp alone | They are model runners, not MCP clients: use them through one of the apps above, or use ASKmessy standalone and copy the result |
+| Apps that need a public https link (some web chat apps) | Not supported directly, because Type It Messy is local on purpose. A tunnel would expose your machine, so we do not recommend it |
+| Ollama / llama.cpp alone | They are model runners, not MCP clients: use them through one of the apps above, or use Type It Messy standalone and copy the result |
 
 ## How to trigger it
 

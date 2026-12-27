@@ -1,4 +1,4 @@
-/* ASKmessy rewrite engine — pure JS, no dependencies, runs in browser and Node.
+/* Type It Messy rewrite engine — pure JS, no dependencies, runs in browser and Node.
  * All human-readable text lives in locales/*.json (add a language = add one file).
  * Takes sloppy text + settings and returns a structured, proven-template prompt.
  * Templates: phased build plan, Anthropic XML, CO-STAR, RISEN, RTF, bugfix, research, chain-of-thought, clean. */
@@ -14,9 +14,9 @@
     template: 'auto', lang: 'auto', detail: 'normal', role: '', tone: '',
     phases: 4, pause: true, askFirst: true, verify: true, sources: false,
     format: 'xml', target: 'claude', extra: '', keepOriginal: true, budget: 0, replyBudget: 0, autoSend: 0, tokModel: 'generic', ctxWindow: 0, priceIn: 0, priceOut: 0,
-    planUnit: 'money', planAmount: 0, planResetDay: 1, planPromptsPerDay: 10, planReplyRatio: 3, planAdjust: 0, autoBudget: false, threadReport: true, autoOpen: true,
+    planUnit: 'money', planAmount: 0, planResetDay: 1, planPromptsPerDay: 10, planReplyRatio: 3, planAdjust: 0, pack: '', skipTerms: [], direct: false, understanding: null, autoBudget: false, threadReport: true, autoOpen: true,
   };
-  const TEMPLATE_IDS = ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'clean'];
+  const TEMPLATE_IDS = ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'roleplay', 'expert', 'clean'];
   const FALLBACK_LANG = 'en';
 
   // Instructions for an LLM that rewrites prompts (model-facing, intentionally English).
@@ -29,6 +29,8 @@
     bugfix: 'Debugging: symptom, reproduce, root cause, minimal fix, verify, explain. Do not touch unrelated code.',
     research: 'Research: multiple searches, primary sources, cross-check, cite every claim with link and date, flag uncertainty, summary first.',
     cot: 'Chain of thought: reason inside <thinking> tags first, then give the final result inside <answer> tags.',
+    roleplay: 'Roleplay instructions: who the AI plays, the scenario, who the user is, how to stay in character, how to open, and how to stop. Build only on what the user wrote.',
+    expert: 'Expert role: name the field in the role line, state the task, how an expert in that field would work, and require that uncertain facts are flagged.',
     clean: 'Only fix spelling, grammar and clarity. Keep structure and meaning identical.',
   };
 
@@ -148,6 +150,98 @@
     return lines.join('\n\n');
   }
 
+  /* ---------- industry word packs ("Keywords"): everyday wording -> the technical term ---------- */
+  const words = (x) => String(x || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  // True if b is a with one typo (one letter added, dropped, changed, or two neighbours swapped).
+  function oneTypo(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i)
+      || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  }
+  // Short words must match exactly; longer ones may be inflected (studsa -> studsar) or have one typo.
+  const sameWord = (said, want) => said === want
+    || (want.length >= 4 && said.startsWith(want) && said.length - want.length <= 3)
+    || (want.length >= 6 && oneTypo(said, want));
+  function hasPhrase(tokens, phrase) {
+    const want = words(phrase); if (!want.length) return false;
+    for (let start = 0; start < tokens.length; start++) {
+      let at = start, ok = sameWord(tokens[start], want[0]);
+      for (let k = 1; ok && k < want.length; k++) { // one filler word may sit between two phrase words
+        if (at + 1 < tokens.length && sameWord(tokens[at + 1], want[k])) at += 1;
+        else if (at + 2 < tokens.length && sameWord(tokens[at + 2], want[k])) at += 2;
+        else ok = false;
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+  const local = (v, lang) => (v && typeof v === 'object' && !Array.isArray(v) ? v[lang] || v.en || v.sv || '' : v || '');
+  const sayList = (t) => (Array.isArray(t.say) ? t.say : [].concat(...Object.values(t.say || {})));
+  function matchTerms(text, pack, lang, skip) {
+    const tokens = words(text), out = [], low = String(text || '').toLowerCase();
+    for (const t of (pack && pack.terms) || []) {
+      if (out.length >= 12) break;
+      if ((skip || []).includes(t.term) || low.includes(t.term.toLowerCase())) continue; // already said
+      const said = sayList(t).find((p) => hasPhrase(tokens, p));
+      if (said) out.push({ term: t.term, said, explain: local(t.explain, lang) });
+    }
+    return out;
+  }
+  // The sections a chosen pack adds to a prompt: matched terms, and what to keep an eye on.
+  function packParts(raw, s, lang) {
+    const pack = s.packData; if (!pack) return { terms: [], parts: [] };
+    const P = loc(lang).prompt, terms = matchTerms(raw, pack, lang, s.skipTerms), parts = [];
+    if (terms.length) parts.push({ tag: 'terms', title: P.sections.terms, body: P.termsIntro + '\n' + terms.map((x) => `- "${x.said}" → ${x.term}${x.explain ? ` (${x.explain})` : ''}`).join('\n') });
+    const w = local(pack.watch, lang);
+    if (Array.isArray(w) && w.length) parts.push({ tag: 'watch', title: P.sections.watch, body: w.map((x) => '- ' + x).join('\n') });
+    return { terms, parts };
+  }
+  const cut1 = (x, n) => String(x == null ? '' : x).replace(/[\r\n<>]+/g, ' ').trim().slice(0, n);
+  function validPack(x) {
+    const name = cut1(local(x && x.name, 'en'), 40), id = slug((x && x.id) || name.replace(/[åä]/gi, 'a').replace(/ö/gi, 'o'));
+    if (!name || !id) return null;
+    const terms = [];
+    for (const t of (Array.isArray(x.terms) ? x.terms : []).slice(0, 300)) {
+      const term = cut1(t && t.term, 60), say = sayList(t || {}).map((p) => cut1(p, 80)).filter(Boolean).slice(0, 20);
+      if (term) terms.push({ term, say: say.length ? say : [term], explain: cut1(local(t.explain, 'en'), 160) });
+    }
+    const watch = (Array.isArray(local(x.watch, 'en')) ? local(x.watch, 'en') : []).map((w) => cut1(w, 200)).filter(Boolean).slice(0, 12);
+    return terms.length || watch.length ? { id, name, terms, watch } : null;
+  }
+  // Plain-text import, one per line:  term = phrase, phrase | explanation    A line starting with "!" is something to watch.
+  function parsePackText(text) {
+    const src = String(text || '').trim();
+    if (src.startsWith('{')) { try { return JSON.parse(src); } catch (e) { return null; } }
+    const terms = [], watch = [];
+    for (let line of src.split('\n')) {
+      line = line.trim(); if (!line || line.startsWith('#')) continue;
+      if (line.startsWith('!')) { watch.push(line.slice(1).trim()); continue; }
+      const [main, ...rest] = line.split('|'), eq = main.indexOf('=');
+      const term = (eq < 0 ? main : main.slice(0, eq)).trim();
+      const say = eq < 0 ? [] : main.slice(eq + 1).split(',').map((p) => p.trim()).filter(Boolean);
+      if (term) terms.push({ term, say, explain: rest.join('|').trim() });
+    }
+    return { terms, watch };
+  }
+
+  // `@messy expert design ...`: a first word naming a field picks it; otherwise the chosen industry is used.
+  const FIELDS = { design: 'design', ux: 'ux', ui: 'ux', kod: 'code', kodning: 'code', code: 'code', marknadsf\u00f6ring: 'marketing', marketing: 'marketing', s\u00e4lj: 'sales', sales: 'sales', text: 'writing', writing: 'writing', ekonomi: 'finance', finance: 'finance', juridik: 'law', law: 'law' };
+  function expertField(text, s, lang) {
+    const P = loc(lang).prompt.expert, m = text.match(/^([\p{L}]+)[\s:,]+([\s\S]+)$/u);
+    const key = m && FIELDS[m[1].toLowerCase()];
+    if (key) return { field: P.fields[key], rest: m[2] };
+    return { field: (s.understanding && s.understanding.field) || (s.packData && local(s.packData.name, lang)) || P.anyField, rest: text };
+  }
+
+  // What the connected AI understood from the conversation, sent along with the call.
+  function aiParts(s, lang) {
+    const u = s.understanding || {}, P = loc(lang).prompt, lines = [];
+    if (u.goal) lines.push(String(u.goal).trim());
+    if (Array.isArray(u.terms) && u.terms.length) lines.push(P.aiTerms + ' ' + u.terms.join(', '));
+    return lines.length ? [{ tag: 'understanding', title: P.sections.understanding, body: P.understandingIntro + '\n' + lines.join('\n') }] : [];
+  }
+
   /* ---------- build ---------- */
   function build(raw, s) {
     const text = clean(raw);
@@ -207,6 +301,16 @@
         add('role', sentence(role)); add('task', [p.goal, ctx].filter(Boolean).join('\n'));
         add('format', (p.constraints.length ? bullets(p.constraints) + '\n' : '') + P.defaultResponse);
         break;
+      case 'roleplay':
+        add('role', P.roleplay.role); add('scenario', parse(text).goal ? text.split('\n').map((l) => tidyUnit(l)).filter(Boolean).join('\n') : text);
+        add('instructions', bullets(P.roleplay.rules)); add('opening', P.roleplay.opening);
+        break;
+      case 'expert': {
+        const x = expertField(text, s, lang), q = parse(x.rest);
+        add('role', fmt(P.expert.role, { field: x.field })); add('task', [q.goal].concat(q.details).join('\n'));
+        add('constraints', bullets(q.constraints)); add('method', numbered(P.expert.steps));
+        break;
+      }
       case 'cot':
         add('task', [p.goal, ctx].filter(Boolean).join('\n')); add('constraints', bullets(p.constraints)); add('rules', P.cotRule);
         break;
@@ -217,6 +321,11 @@
         add('output', P.defaultResponse);
         break;
     }
+
+    S.splice(S.length && S[0].tag === 'role' ? 1 : 0, 0, ...aiParts(s, lang));
+    const kb = packParts(text, s, lang);
+    S.push(...kb.parts);
+    meta.terms = kb.terms;
 
     const th = s.thread;
     if (th && th.turns > 0) { // a follow-up in an existing line: tell the model where we are
@@ -236,8 +345,9 @@
     const R = P.rules, rules = [];
     const codeish = ['phased', 'bugfix', 'claude'].includes(tpl);
     if (tpl === 'phased') rules.push(s.pause ? R.pause : R.noPause);
-    if (s.askFirst && !short && tpl !== 'cot') rules.push(R.askFirst);
-    if (!short) rules.push(R.assume);
+    const plain = tpl !== 'roleplay'; // a roleplay has its own rules and should just start
+    if (s.askFirst && !short && tpl !== 'cot' && plain) rules.push(R.askFirst);
+    if (!short && plain) rules.push(R.assume);
     if (th && th.turns > 0) rules.push(R.continue);
     if (s.verify && codeish) rules.push(R.verify);
     if (s.sources || tpl === 'research') rules.push(R.sources);
@@ -289,7 +399,7 @@
     auto: 'auto', messy: 'auto', build: 'phased', phased: 'phased', plan: 'phased', steps: 'phased',
     claude: 'claude', structured: 'claude', write: 'costar', costar: 'costar', email: 'costar', risen: 'risen',
     quick: 'rtf', rtf: 'rtf', bug: 'bugfix', bugfix: 'bugfix', debug: 'bugfix', research: 'research', sources: 'research',
-    think: 'cot', cot: 'cot', reason: 'cot', clean: 'clean', tidy: 'clean',
+    think: 'cot', cot: 'cot', reason: 'cot', clean: 'clean', tidy: 'clean', roleplay: 'roleplay', rp: 'roleplay', rollspel: 'roleplay', expert: 'expert',
   };
   const slug = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
   function findStyle(word, custom) {
@@ -300,7 +410,7 @@
     if (STYLE_ALIASES[w]) return { id: STYLE_ALIASES[w] };
     return null;
   }
-  // The trigger is `@messy-<style>` (no spaces) ANYWHERE in the message: "fix the login bug @messy-bug it crashes on submit".
+  // The call is `@messy <word>`, anywhere in the message: the word right after @messy picks the function (`@messy-<word>` also works).
   // `@messy` alone also works. The marker is removed from the text. At the very start, `@messy <style> text` still works too.
   // Without any @, only `messy: text` or `messy <style> text` count, so "messy room ideas" is never swallowed.
   function parseStyle(raw, custom) {
@@ -314,11 +424,20 @@
     });
     if (found) {
       text = text.replace(/[ \t]{2,}/g, ' ').replace(/^[\s:,-]+/, '').trim();
-      if (!style) {
-        // legacy `@messy research text` at the start (the marker above was bare)
-        const w = text.match(/^([A-Za-z0-9_-]+)\b[ \t:,-]*([\s\S]*)$/);
-        if (w && /^@\s?messy(?![-\w])/i.test(full)) { const st = findStyle(w[1], custom); if (st) { style = st; text = w[2]; } }
+      if (!style) { // `@messy bug ...`: the word right after @messy picks the function
+        const at = full.match(/(^|[\s(])@\s?messy[ \t]+([\p{L}\p{N}_-]+)/iu);
+        if (at) {
+          const word = at[2].toLowerCase(), before = full.slice(0, at.index + at[1].length).trim();
+          const after = full.slice(at.index + at[0].length).replace(/^[\s:,-]+/, '').trim();
+          const rest = [before, after].filter(Boolean).join(' ');
+          const st = findStyle(word, custom);
+          if (st) { style = st; text = rest; }
+          else if (/^(direkt|direct)$/.test(word)) return { id: 'auto', text: rest, cmd: 'direct' };
+          else if (/^(lista|list|help|hj\u00e4lp)$/.test(word) && !rest) return { id: 'auto', text: '', cmd: 'list' };
+          else if (/^(keyword|ord|words)$/.test(word) && !before && !/\s/.test(after)) return { id: 'auto', text: '', cmd: 'words', arg: after };
+        }
       }
+      if (!style && !text) return { id: 'auto', text: '', cmd: 'list' };
       return Object.assign(style || { id: 'auto' }, { text });
     }
     const t = full.replace(/^@\s*/, '');
@@ -328,6 +447,12 @@
     if (w) { const st = findStyle(w[1], custom); if (st) return Object.assign(st, { text: w[2] }); }
     return colon ? { id: 'auto', text: m[1] } : null;
   }
+  // Words after @messy that do something other than pick a style.
+  const COMMANDS = [
+    { name: 'direct', desc: 'Skip the window: rewrite and answer at once.' },
+    { name: 'keyword', desc: 'Keyword: show industries, or pick one: @messy keyword webb' },
+    { name: 'list', desc: 'Show everything you can write after @messy.' },
+  ];
   // What the user (and the AI) can pick after @messy. Custom styles are appended by the caller's list.
   const BUILTIN_STYLES = [
     { name: 'auto', id: 'auto', desc: 'Messy picks the best fit (default).' },
@@ -339,6 +464,8 @@
     { name: 'bug', id: 'bugfix', desc: 'Fix a bug: symptoms, cause, minimal fix, test.' },
     { name: 'research', id: 'research', desc: 'Research with sources, cross-checking and dates.' },
     { name: 'think', id: 'cot', desc: 'Reason step by step before answering.' },
+    { name: 'roleplay', id: 'roleplay', desc: 'Turn your idea into roleplay instructions: character, scene, rules.' },
+    { name: 'expert', id: 'expert', desc: 'Give the AI an expert role: @messy expert design ...' },
     { name: 'clean', id: 'clean', desc: 'Only tidy the wording, add nothing.' },
   ];
   function styleList(custom) {
@@ -355,7 +482,9 @@
     if (!/\{\{\s*extra\s*\}\}/i.test(body) && s.extra && s.extra.trim()) out += '\n\n' + s.extra.trim();
     if (!/\{\{\s*answers\s*\}\}/i.test(body) && ans) out += '\n\n' + ans;
     out = out.trim();
-    return { prompt: text ? out : '', meta: { lang, intent: detectIntent(text), template: 'custom:' + c.id, style: c.name, chars: out.length, sections: [] }, parsed: parse(text) };
+    const kb = packParts(text, s, lang);
+    if (text) for (const x of aiParts(s, lang).concat(kb.parts)) out += `\n\n## ${x.title}\n${x.body}`;
+    return { prompt: text ? out : '', meta: { lang, intent: detectIntent(text), template: 'custom:' + c.id, style: c.name, chars: out.length, sections: [], terms: kb.terms }, parsed: parse(text) };
   }
   function validStyle(x) {
     const name = String((x && x.name) || '').trim().slice(0, 40), id = slug((x && x.id) || name);
@@ -418,5 +547,5 @@
     return r;
   }
 
-  return { tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, faqMatch, parseStyle, styleList, BUILTIN_STYLES, validStyle, slug, STYLE_ALIASES, detectLang, detectIntent, clean, estimateTokens, summarize };
+  return { matchTerms, validPack, parsePackText, packName: (p, lang) => local(p.name, lang), tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, faqMatch, parseStyle, styleList, BUILTIN_STYLES, validStyle, slug, STYLE_ALIASES, COMMANDS, detectLang, detectIntent, clean, estimateTokens, summarize };
 });

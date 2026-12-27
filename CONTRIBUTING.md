@@ -1,11 +1,11 @@
 # Contributing
 
-Thanks for helping! ASKmessy has zero dependencies on purpose, please keep it that way.
+Thanks for helping! Type It Messy has zero dependencies on purpose, please keep it that way.
 
 ## Quick start
 ```sh
-git clone https://github.com/hugowallsten/askmessy.git
-cd askmessy
+git clone https://github.com/hugowallsten/typeitmessy.git
+cd typeitmessy
 npm test        # must pass before you open a pull request
 npm run app     # opens the window
 ```

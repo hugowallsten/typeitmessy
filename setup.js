@@ -80,7 +80,7 @@ say('\n' + S('urlHint'));
 
 // --- App launcher (no console window) + desktop/start-menu shortcut with logo ---
 try {
-  // launch.vbs ships with the app (checks for Node, logs errors to %TEMP%\askmessy-error.log)
+  // launch.vbs ships with the app (checks for Node, logs errors to %TEMP%\typeitmessy-error.log)
   if (process.platform === 'win32') {
     const ps = [
       "$ErrorActionPreference='Stop'",
@@ -88,12 +88,12 @@ try {
       '$sh=New-Object -ComObject WScript.Shell',
       "foreach($folder in @('Desktop','Programs')){",
       '  $d=[Environment]::GetFolderPath($folder)',
-      "  $l=$sh.CreateShortcut((Join-Path $d 'ASKmessy.lnk'))",
+      "  $l=$sh.CreateShortcut((Join-Path $d 'Type It Messy.lnk'))",
       "  $l.TargetPath='wscript.exe'",
       "  $l.Arguments='\"'+(Join-Path $dir 'launch.vbs')+'\"'",
       '  $l.WorkingDirectory=$dir',
       "  $l.IconLocation=(Join-Path $dir 'assets\\logo.ico')+',0'",
-      "  $l.Description='ASKmessy @'",
+      "  $l.Description='Type It Messy @'",
       '  $l.Save()',
       "  Write-Output ('OK '+$folder+': '+$l.FullName)",
       '}',

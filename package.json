@@ -1,7 +1,7 @@
 {
-  "name": "askmessy",
+  "name": "typeitmessy",
   "version": "1.0.0",
-  "description": "ASKmessy: a free app that turns your rough message into a clear one before it reaches ChatGPT, Claude, Gemini or any AI. MCP server with token calculator and budget planner.",
+  "description": "Free local MCP server and prompt improver: type messy, get a clear AI prompt with the right industry keywords. Claude, ChatGPT, Cursor, Gemini.",
   "license": "MIT",
   "author": "JARVD (Ivrell Wallsten AB, Ravalation AB)",
   "private": true,
@@ -9,7 +9,7 @@
     "node": ">=18"
   },
   "bin": {
-    "askmessy": "server.js"
+    "typeitmessy": "server.js"
   },
   "scripts": {
     "start": "node server.js --app",
@@ -24,38 +24,32 @@
     "mcp",
     "mcp-server",
     "model-context-protocol",
-    "prompt",
     "prompt-engineering",
-    "prompt-template",
-    "prompt-generator",
+    "prompt-improver",
     "prompt-optimizer",
+    "prompt-generator",
+    "prompt-templates",
+    "ai-prompts",
     "claude",
-    "claude-desktop",
     "claude-code",
-    "anthropic",
-    "ai-agents",
-    "llm",
-    "cursor",
-    "co-star",
-    "token-budget",
-    "developer-tools",
-    "desktop-app",
-    "zero-dependencies",
-    "token-counter",
-    "token-calculator",
-    "openai",
-    "gemini",
-    "llama",
-    "ollama",
+    "claude-desktop",
     "chatgpt",
-    "mcp-client"
+    "cursor",
+    "gemini",
+    "llm",
+    "ai-tools",
+    "developer-tools",
+    "roleplay-prompts",
+    "swedish",
+    "token-counter",
+    "zero-dependencies"
   ],
-  "homepage": "https://github.com/hugowallsten/askmessy#readme",
+  "homepage": "https://github.com/hugowallsten/typeitmessy#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hugowallsten/askmessy.git"
+    "url": "git+https://github.com/hugowallsten/typeitmessy.git"
   },
   "bugs": {
-    "url": "https://github.com/hugowallsten/askmessy/issues"
+    "url": "https://github.com/hugowallsten/typeitmessy/issues"
   }
 }

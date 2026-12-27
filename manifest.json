@@ -1,10 +1,10 @@
 {
   "manifest_version": "0.3",
-  "name": "askmessy",
-  "display_name": "ASKmessy",
+  "name": "typeitmessy",
+  "display_name": "Type It Messy",
   "version": "1.0.0",
-  "description": "Type @ before a rough message. ASKmessy turns it into a clear one, you check it, and it goes to your AI. Works with any AI. Free, and everything stays on your computer.",
-  "long_description": "Start a message with @ to call the tool. Your AI first adds what it knows about the project, then ASKmessy opens a window with templates (phases, CO-STAR, RISEN, RTF, debug, research), live settings, a per-model token calculator and a token budget. When you press Send (or the auto-send countdown ends) the finished prompt goes back to your AI, which carries it out right away. Works with any MCP-capable app and any model.",
+  "description": "Free local MCP server and prompt improver: type messy, get a clear AI prompt with the right industry keywords. Claude, ChatGPT, Cursor, Gemini.",
+  "long_description": "Start a message with @ to call the tool. Your AI first adds what it knows about the project, then Type It Messy opens a window with templates (phases, CO-STAR, RISEN, RTF, debug, research), live settings, a per-model token calculator and a token budget. When you press Send (or the auto-send countdown ends) the finished prompt goes back to your AI, which carries it out right away. Works with any MCP-capable app and any model.",
   "author": {
     "name": "JARVD (Ivrell Wallsten AB, Ravalation AB)"
   },
@@ -23,11 +23,15 @@
   "tools": [
     {
       "name": "at",
-      "description": "Opens ASKmessy, waits until you press Send, then returns the finished prompt to your AI."
+      "description": "Opens Type It Messy, waits until you press Send, then returns the finished prompt to your AI."
     },
     {
       "name": "at_report",
       "description": "Lets your AI report back what it did, so follow-up prompts build on it."
+    },
+    {
+      "name": "at_pack",
+      "description": "Lets your AI create a word pack for your industry, with terms and things to keep an eye on."
     },
     {
       "name": "at_style",
@@ -35,9 +39,26 @@
     }
   ],
   "keywords": [
-    "prompt",
-    "askmessy",
-    "prompt engineering"
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "prompt-engineering",
+    "prompt-improver",
+    "prompt-optimizer",
+    "prompt-generator",
+    "prompt-templates",
+    "ai-prompts",
+    "claude",
+    "claude-code",
+    "claude-desktop",
+    "chatgpt",
+    "cursor",
+    "gemini",
+    "llm",
+    "ai-tools",
+    "developer-tools",
+    "roleplay-prompts",
+    "swedish"
   ],
   "compatibility": {
     "platforms": [
@@ -49,5 +70,5 @@
       "node": ">=18.0.0"
     }
   },
-  "homepage": "https://github.com/hugowallsten/askmessy"
+  "homepage": "https://github.com/hugowallsten/typeitmessy"
 }

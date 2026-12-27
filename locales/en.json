@@ -71,7 +71,12 @@
       "extra": "Extra instruction",
       "aicontext": "Known context (from the AI)",
       "answers": "My answers to questions",
-      "thread": "Earlier in this line"
+      "thread": "Earlier in this line",
+      "terms": "Industry terms",
+      "watch": "Keep an eye on",
+      "scenario": "Scenario",
+      "opening": "Opening",
+      "understanding": "The AI's reading"
     },
     "phase": {
       "label": "Phase",
@@ -171,7 +176,40 @@
       "lastPrompt": "My previous prompt:",
       "lastReply": "Your result last time (summary):",
       "next": "Still open:"
-    }
+    },
+    "termsIntro": "Some things were described in everyday words. Use these terms where they fit and ignore any that do not.",
+    "roleplay": {
+      "role": "You are my partner in a roleplay. The scenario below decides who you play and who I am.",
+      "rules": [
+        "Stay in character: speak, react and take initiative as the character would.",
+        "Write only your own character's lines and actions, never mine.",
+        "Keep replies short so it stays a dialogue, and move the scene forward.",
+        "Keep track of what has happened and invent details that fit the scenario.",
+        "Step out of the role at once if I write \"pause\" or seem to be in real distress. Your usual safety rules always apply."
+      ],
+      "opening": "Start right away with a short opening line in character. If something essential is missing, make a sensible assumption."
+    },
+    "expert": {
+      "role": "You are an experienced expert in {field} and will do the task below.",
+      "anyField": "the field this task belongs to",
+      "steps": [
+        "Work the way an experienced professional would, and avoid the mistakes beginners make.",
+        "Say so if the request should be done in a better way, and why.",
+        "Check facts and say when you are unsure instead of guessing."
+      ],
+      "fields": {
+        "design": "design",
+        "ux": "UX and interface design",
+        "code": "software development",
+        "marketing": "marketing",
+        "sales": "sales",
+        "writing": "writing and communication",
+        "finance": "finance",
+        "law": "law"
+      }
+    },
+    "understandingIntro": "This is how I understood it from our conversation. Where it is wrong, follow my own words.",
+    "aiTerms": "Terms:"
   },
   "ui": {
     "status": {
@@ -180,8 +218,8 @@
       "sent": "✓ Sent – AI is working"
     },
     "title": {
-      "idle": "@ ASKmessy",
-      "waiting": "⏸ @ ASKmessy – AI waiting"
+      "idle": "@ Type It Messy",
+      "waiting": "⏸ @ Type It Messy – AI waiting"
     },
     "banner": "⏸ The AI is paused and waiting for you – no tokens are spent while you write. Press <b>Send</b> (Ctrl+Enter) when you are happy.",
     "history": {
@@ -196,7 +234,7 @@
     },
     "label": {
       "promptBudget": "Prompt ≤",
-      "promptBudgetTip": "Max length of the prompt. ASKmessy trims the least important parts until it fits.",
+      "promptBudgetTip": "Max length of the prompt. Type It Messy trims the least important parts until it fits.",
       "replyBudget": "Reply ≤",
       "replyBudgetTip": "The AI is told to keep its reply within this (per phase for phased builds).",
       "autoSend": "Auto-send",
@@ -228,7 +266,8 @@
       "priceIn": "Price per 1M input tokens (your currency)",
       "priceOut": "Price per 1M output tokens (your currency)",
       "mcpUrl": "MCP URL for clients that take a link",
-      "autoOpen": "Open this window by itself when I type @ (turn off to review first: open ASKmessy from the shortcut when you are ready)"
+      "autoOpen": "Open this window by itself when I type @ (turn off to review first: open Type It Messy from the shortcut when you are ready)",
+      "direct": "Send straight back without the window (Messy rewrites and answers the AI at once)"
     },
     "ph": {
       "role": "e.g. senior Unity developer"
@@ -297,7 +336,8 @@
       "sent": "Sent to AI ✓",
       "cancelled": "Cancelled",
       "clipEmpty": "Clipboard is empty",
-      "pasteHint": "Press Ctrl+V in the box instead"
+      "pasteHint": "Press Ctrl+V in the box instead",
+      "gone": "That request is no longer open."
     },
     "busy": {
       "ai": "✨ AI is rewriting…",
@@ -346,7 +386,15 @@
         "name": "Just tidy up",
         "hint": "Fixes and tidies, keeps the structure"
       },
-      "more": "More styles…"
+      "more": "More styles…",
+      "roleplay": {
+        "name": "Roleplay",
+        "hint": "Builds roleplay instructions from your idea"
+      },
+      "expert": {
+        "name": "Expert",
+        "hint": "Gives the AI an expert role in your field"
+      }
     },
     "trimStep": {
       "keepOriginal": "dropped original text",
@@ -399,7 +447,7 @@
       "clear": "Reset log",
       "confirmClear": "Delete all logged usage?",
       "applied": "Budgets set from your plan",
-      "off": "Enter a monthly budget above and ASKmessy will track your usage and plan the rest of the month.",
+      "off": "Enter a monthly budget above and Type It Messy will track your usage and plan the rest of the month.",
       "used": "Used {used} of {amount} ({pct}%)",
       "time": "{pct}% of the period has passed · {days} days left · resets {date}",
       "perDay": "Fair share per day: {perDay} · left today: {today}",
@@ -426,7 +474,7 @@
       "chatPh": "which chat/conversation",
       "ai": "AI",
       "you": "You",
-      "pasteLabel": "What the AI answered (paste it, or the AI reports it itself). ASKmessy keeps a short summary so your next follow-up builds on it:",
+      "pasteLabel": "What the AI answered (paste it, or the AI reports it itself). Type It Messy keeps a short summary so your next follow-up builds on it:",
       "pastePh": "Paste the AI's answer or a summary…",
       "nextPh": "Still open / next step (optional)",
       "save": "Save",
@@ -445,7 +493,8 @@
       "connect": "Connect",
       "settings": "Settings",
       "howto": "Ask Messy",
-      "styles": "Styles"
+      "styles": "Styles",
+      "packs": "Keyword"
     },
     "firstRun": {
       "text": "Not connected to an AI yet.",
@@ -476,13 +525,13 @@
       "step3": "Restart {app}, then type: @ say hello",
       "step2chat": "Paste it as custom instructions, or as the first message of a chat.",
       "step3chat": "Type @ before a rough message: the AI shows a finished prompt and waits for your \"go\".",
-      "alt": "Prefer to do it yourself? Windows: double-click ASKmessy.bat. Any system: node setup.js --client={id}",
-      "altLink": "The link only works while ASKmessy is running (this window).",
+      "alt": "Prefer to do it yourself? Windows: double-click TypeItMessy.bat. Any system: node setup.js --client={id}",
+      "altLink": "The link only works while Type It Messy is running (this window).",
       "prompt": {
-        "agent": "Please connect the free ASKmessy MCP server to {app} for me.\n\nThe program is on this computer (needs Node.js 18 or newer): {dir}\n1. In that folder run: node setup.js --client={id}\n2. If the folder does not exist, first run: git clone https://github.com/hugowallsten/askmessy.git and use that folder.\n3. If setup.js cannot do it, add an MCP server by hand in {app}: name \"at\", command \"{node}\", arguments [\"{server}\", \"--mcp\"].\n\nChange nothing else. When done, tell me to restart {app}. I will then test it by typing: @ say hello",
-        "config": "Please connect the free ASKmessy MCP server to {app} for me.\n\nAdd this entry to the \"mcpServers\" object in the file {file} (create the file if it is missing, keep every existing entry, make a backup first):\n\n{json}\n\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
-        "link": "Please add an MCP server to {app}.\nType: Streamable HTTP\nName: at\nURL: {url}\n\n(ASKmessy must be running on my computer, which it is right now.)\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
-        "chat": "Act as ASKmessy. When my message starts with @, do NOT carry it out yet. Instead rewrite my rough text into one excellent prompt for yourself, using these tags: <role>, <task>, <context>, <constraints>, <steps> (phases if it is a build), <output>. Keep my intent and every detail, fix spelling, and mark anything you assume as an assumption. Ask at most 3 short questions only if something essential is missing. Show the finished prompt in a code block and wait for my \"go\" before doing the task."
+        "agent": "Please connect the free Type It Messy MCP server to {app} for me.\n\nThe program is on this computer (needs Node.js 18 or newer): {dir}\n1. In that folder run: node setup.js --client={id}\n2. If the folder does not exist, first run: git clone https://github.com/hugowallsten/typeitmessy.git and use that folder.\n3. If setup.js cannot do it, add an MCP server by hand in {app}: name \"at\", command \"{node}\", arguments [\"{server}\", \"--mcp\"].\n\nChange nothing else. When done, tell me to restart {app}. I will then test it by typing: @ say hello",
+        "config": "Please connect the free Type It Messy MCP server to {app} for me.\n\nAdd this entry to the \"mcpServers\" object in the file {file} (create the file if it is missing, keep every existing entry, make a backup first):\n\n{json}\n\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
+        "link": "Please add an MCP server to {app}.\nType: Streamable HTTP\nName: at\nURL: {url}\n\n(Type It Messy must be running on my computer, which it is right now.)\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
+        "chat": "Act as Type It Messy. When my message starts with @, do NOT carry it out yet. Instead rewrite my rough text into one excellent prompt for yourself, using these tags: <role>, <task>, <context>, <constraints>, <steps> (phases if it is a build), <output>. Keep my intent and every detail, fix spelling, and mark anything you assume as an assumption. Ask at most 3 short questions only if something essential is missing. Show the finished prompt in a code block and wait for my \"go\" before doing the task."
       },
       "testText": "@ say hello"
     },
@@ -491,7 +540,7 @@
     },
     "styles": {
       "title": "Your styles",
-      "intro": "Pick how Messy rewrites a message: write @messy- and a style word anywhere in your message. Type @messy- to see every option. Examples:\nbest CRM for a small shop @messy-research\n@messy-write email to Anna\nlogin crashes on mobile @messy-bug",
+      "intro": "Pick how Messy rewrites a message: write @messy and a style word anywhere in your message. Type @messy to see every option. Examples:\nbest CRM for a small shop @messy research\n@messy write email to Anna\nlogin crashes on mobile @messy bug",
       "builtin": "Built in",
       "add": "Add a style",
       "name": "Name",
@@ -501,15 +550,15 @@
       "save": "Save style",
       "askAi": "Ask my AI to write one",
       "askCopied": "Copied. Paste it into your AI chat and describe the style you want.",
-      "askPrompt": "Please create an ASKmessy style for me with the at_style tool. Write the instructions as a ready-to-use prompt template and put {{text}} where my message goes. Pick a short name. The style I want:\n\n(describe it here)",
+      "askPrompt": "Please create an Type It Messy style for me with the at_style tool. Write the instructions as a ready-to-use prompt template and put {{text}} where my message goes. Pick a short name. The style I want:\n\n(describe it here)",
       "empty": "No styles of your own yet.",
       "delete": "Delete",
-      "saved": "Saved. Use it by adding @messy-{id} anywhere in your message",
+      "saved": "Saved. Use it by adding @messy {id} anywhere in your message",
       "err": "Add a name and instructions."
     },
     "faq": {
       "title": "Ask Messy",
-      "greeting": "Hi, I'm Messy. Ask me anything about ASKmessy.",
+      "greeting": "Hi, I'm Messy. Ask me anything about Type It Messy.",
       "placeholder": "Type a question...",
       "send": "Ask",
       "suggested": "Try asking",
@@ -520,13 +569,13 @@
       "guide": "Full guide on GitHub",
       "items": {
         "i01": {
-          "q": "How do I use ASKmessy?",
+          "q": "How do I use Type It Messy?",
           "a": "In your AI chat, type `@` in front of a rough message and send it. This window opens with a clear version. Change it if you like, then press Send. It goes straight back to your AI.",
           "k": "use how start work @ type message basics begin"
         },
         "i02": {
           "q": "How do I connect it to my AI?",
-          "a": "Windows: double-click `ASKmessy.bat`. Mac or Linux: run `node setup.js` in the folder. Then restart your AI app. Not working? Open the Connect tab, pick your app, and copy the ready-made prompt into your AI.",
+          "a": "Windows: double-click `TypeItMessy.bat`. Mac or Linux: run `node setup.js` in the folder. Then restart your AI app. Not working? Open the Connect tab, pick your app, and copy the ready-made prompt into your AI.",
           "k": "connect install setup claude cursor gemini codex install add register"
         },
         "i03": {
@@ -541,27 +590,27 @@
         },
         "i05": {
           "q": "Does my text leave my computer?",
-          "a": "No. ASKmessy runs on your computer and only listens locally. Nothing is sent anywhere unless you turn on the optional AI helper yourself in Settings.",
+          "a": "No. Type It Messy runs on your computer and only listens locally. Nothing is sent anywhere unless you turn on the optional AI helper yourself in Settings.",
           "k": "privacy private data send leave cloud safe secure local offline"
         },
         "i06": {
           "q": "The window does not open when I type @",
-          "a": "Restart your AI app and try again. Check that Settings has Open this window by itself turned on. You can always open ASKmessy from the desktop shortcut or by running `ASKmessy.bat`. Your AI keeps waiting until you press Send.",
+          "a": "Restart your AI app and try again. Check that Settings has Open this window by itself turned on. You can always open Type It Messy from the desktop shortcut or by running `TypeItMessy.bat`. Your AI keeps waiting until you press Send.",
           "k": "window open popup pop not working broken start appear show"
         },
         "i07": {
           "q": "How do I stop the window from popping up?",
-          "a": "Go to Settings and turn off Open this window by itself. Then your AI waits quietly. Open ASKmessy from the shortcut when you are ready to read and edit.",
+          "a": "Go to Settings and turn off Open this window by itself. Then your AI waits quietly. Open Type It Messy from the shortcut when you are ready to read and edit.",
           "k": "popup pop automatically automatic open window review stop hide disable"
         },
         "i08": {
           "q": "What are styles?",
-          "a": "A style tells Messy how to rewrite your message. Write `@messy-` and a style word anywhere in your message, for example `best CRM for a small shop @messy-research` or `@messy-bug login crashes`. Type `@messy-` in the ASKmessy window to see every option. Built in: auto, build, claude, write, risen, quick, bug, research, think, clean. Your AI sees the same list.",
+          "a": "A style tells Messy how to rewrite your message. Write `@messy ` and a style word anywhere in your message, for example `best CRM for a small shop @messy research` or `@messy bug login crashes`. Type `@messy ` in the Type It Messy window to see every option. Built in: auto, build, claude, write, risen, quick, bug, research, think, clean. Your AI sees the same list.",
           "k": "style styles template templates research bug write prefix"
         },
         "i09": {
           "q": "How do I make my own style?",
-          "a": "Ask your AI: Make an ASKmessy style called weekly report. It saves it with the at_style tool. Or open the Styles tab, give it a name and write the instructions with `{{text}}` where your message goes. Then type `@messy-weekly-report your notes`.",
+          "a": "Ask your AI: Make an Type It Messy style called weekly report. It saves it with the at_style tool. Or open the Styles tab, give it a name and write the instructions with `{{text}}` where your message goes. Then type `@messy weekly-report your notes`.",
           "k": "own custom create make new style template styles write"
         },
         "i10": {
@@ -576,12 +625,12 @@
         },
         "i12": {
           "q": "How do I set a token budget?",
-          "a": "Open the Budget tab. Set Prompt and Reply limits, and ASKmessy trims the least important parts to fit. Add your model prices to see the cost.",
+          "a": "Open the Budget tab. Set Prompt and Reply limits, and Type It Messy trims the least important parts to fit. Add your model prices to see the cost.",
           "k": "token budget limit limits trim cost price max length short"
         },
         "i13": {
           "q": "How does the monthly budget work?",
-          "a": "In the Budget tab enter your plan in money or tokens and the reset day. ASKmessy tracks what you send, shows how much is used, and suggests a daily amount so it lasts the month. Tick Auto-fit to let the limits follow your plan.",
+          "a": "In the Budget tab enter your plan in money or tokens and the reset day. Type It Messy tracks what you send, shows how much is used, and suggests a daily amount so it lasts the month. Tick Auto-fit to let the limits follow your plan.",
           "k": "monthly month plan budget usage days daily left percent used"
         },
         "i14": {
@@ -606,17 +655,17 @@
         },
         "i18": {
           "q": "Where is my data stored?",
-          "a": "In a folder called .askmessy in your home folder: settings, usage, projects and your own styles. Delete the folder to reset everything. Nothing is stored online.",
+          "a": "In a folder called .typeitmessy in your home folder: settings, usage, projects and your own styles. Delete the folder to reset everything. Nothing is stored online.",
           "k": "data stored where folder files settings reset delete history save"
         },
         "i19": {
-          "q": "How do I update ASKmessy?",
-          "a": "Download the newest version from GitHub (or run git pull), then run `ASKmessy.bat` or `node setup.js` again. Your settings and styles stay.",
+          "q": "How do I update Type It Messy?",
+          "a": "Download the newest version from GitHub (or run git pull), then run `TypeItMessy.bat` or `node setup.js` again. Your settings and styles stay.",
           "k": "update upgrade new version latest pull download"
         },
         "i20": {
           "q": "The port is busy or it will not start",
-          "a": "ASKmessy tries the next free port by itself. Make sure Node.js 18 or newer is installed, then run `ASKmessy.bat` again. To pick a port, set PM_PORT.",
+          "a": "Type It Messy tries the next free port by itself. Make sure Node.js 18 or newer is installed, then run `TypeItMessy.bat` again. To pick a port, set PM_PORT.",
           "k": "port busy start not starting error node install crash fails"
         },
         "i21": {
@@ -631,10 +680,54 @@
         },
         "i23": {
           "q": "I found a bug or want a feature",
-          "a": "Thank you. Please open an issue on the GitHub page for ASKmessy and describe what happened. Screenshots help.",
+          "a": "Thank you. Please open an issue on the GitHub page for Type It Messy and describe what happened. Screenshots help.",
           "k": "bug issue report feature request problem github feedback suggestion help"
+        },
+        "when": {
+          "q": "When should I use what?",
+          "k": "when to use what which function style help instructions list",
+          "a": "Write `@messy` and then one word. `build` = make something new, `bug` = something is broken, `write` = emails and text, `research` = facts with sources, `expert` = professional work, `roleplay` = practise a conversation, `clean` = only fix the language, `direct` = no window. Not sure? Just write `@messy your text`. `@messy list` shows everything."
         }
       }
+    },
+    "packs": {
+      "intro": "Pick your line of work and Messy turns everyday words into the right technical terms.",
+      "active": "I work with",
+      "none": "No industry",
+      "count": "Terms: {n}",
+      "watch": "Keep an eye on:",
+      "delete": "Delete this pack",
+      "add": "Add your own words",
+      "name": "Industry",
+      "namePh": "restaurant",
+      "words": "Words (one per line)",
+      "wordsPh": "term = everyday phrase, everyday phrase | explanation\n! something to watch",
+      "file": "Or load a file",
+      "save": "Save and use",
+      "saved": "Saved: {n} terms.",
+      "err": "Could not save.",
+      "askAi": "Ask my AI to create the words",
+      "askCopied": "Copied. Paste it into your AI chat and name your industry.",
+      "found": "Terms found:",
+      "remove": "Remove this term",
+      "askPrompt": "Create an Type It Messy word pack with the at_pack tool. Include professional terms that change what gets built or delivered, the everyday phrases I might type instead, and the things that are easy to forget to check. Then activate it. My industry:\n\n(describe it here)"
+    },
+    "when": {
+      "auto": "when you are not sure what to pick",
+      "build": "when something new is being built: an app, page or feature",
+      "claude": "for everyday tasks to Claude that need clear structure",
+      "write": "for emails, posts and other writing to a reader",
+      "risen": "for analysis and plans with several steps",
+      "quick": "for small quick things where short is enough",
+      "bug": "when something is broken or gives an error",
+      "research": "when you need facts with sources",
+      "think": "for tricky decisions and problems that need thought",
+      "roleplay": "when you want to practise a conversation or play a scene",
+      "expert": "when you want professional work, such as design. Not for plain fact questions",
+      "clean": "when the text should only be corrected, not expanded",
+      "direct": "when you want to skip the window and get the answer at once",
+      "list": "to see this list",
+      "keyword": "to see or change your industry"
     }
   },
   "setup": {
@@ -650,14 +743,14 @@
     "shortcutOnlyWin": "– Shortcuts are only created on Windows. Start the app with: node server.js --app",
     "shortcutErr": "✗ Shortcut: {msg}",
     "done": "Done. Type:  @ your sloppy text",
-    "launching": "Starting ASKmessy...",
-    "appHint": "The app is now available as \"ASKmessy\" on your desktop and in the Start menu.",
-    "promptDesc": "Open ASKmessy and refine your prompt before it runs",
+    "launching": "Starting Type It Messy...",
+    "appHint": "The app is now available as \"Type It Messy\" on your desktop and in the Start menu.",
+    "promptDesc": "Open Type It Messy and refine your prompt before it runs",
     "promptArgText": "Your rough text",
     "clientOk": "✓ {name}: \"at\" added to {file} (backup: .bak). Restart {name}.",
     "clientOkCli": "✓ {name}: \"at\" added. Restart {name}.",
     "clientMissing": "– {name} not found (skipping).",
     "clientErr": "✗ {name}: {msg}",
-    "urlHint": "Other MCP clients: point them at the command above, or at the link http://127.0.0.1:4747/mcp while ASKmessy is running. See docs/CONNECT.md."
+    "urlHint": "Other MCP clients: point them at the command above, or at the link http://127.0.0.1:4747/mcp while Type It Messy is running. See docs/CONNECT.md."
   }
 }

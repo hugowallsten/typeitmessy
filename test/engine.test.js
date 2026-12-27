@@ -130,5 +130,5 @@ test('Ask Messy: FAQ matching finds the right answer without any AI, in both lan
     assert.ok(m.best >= 0, q); assert.match(items[m.best].q.toLowerCase(), new RegExp(expect));
   }
   assert.equal(E.faqMatch('gibberish xyz', Object.values(require('../locales/en.json').ui.faq.items)).best, -1);
-  assert.equal(Object.keys(require('../locales/en.json').ui.faq.items).length, 23);
+  assert.equal(Object.keys(require('../locales/en.json').ui.faq.items).length, 24);
 });

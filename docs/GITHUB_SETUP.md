@@ -1,27 +1,14 @@
-# GitHub page setup (for maintainers)
+# GitHub page setup (maintainers)
 
-Do this once after the repository exists. Settings that are not in files must be set by hand.
+1. **Rename the repository** to `typeitmessy` (Settings → General). The links in this repo expect that name. GitHub redirects the old address.
+2. **Description:** Free local MCP server and prompt improver: type messy, get a clear AI prompt with the right industry keywords. Claude, ChatGPT, Cursor, Gemini.
+3. **Topics** (GitHub allows 20): `mcp` `mcp-server` `model-context-protocol` `prompt-engineering` `prompt-improver` `prompt-optimizer` `prompt-generator` `prompt-templates` `ai-prompts` `claude` `claude-code` `claude-desktop` `chatgpt` `cursor` `gemini` `llm` `ai-tools` `developer-tools` `roleplay-prompts` `swedish`
+4. **Social preview:** Settings → General → upload `assets/social-preview.png`.
 
-**About box (top right, gear icon)**
-- Description: `Type it messy, your AI gets it right. Free app that makes your message clear before it reaches ChatGPT, Claude, Gemini or any AI.`
-- Website: leave empty or link to the README.
-- Topics (paste all): `mcp` `mcp-server` `model-context-protocol` `prompt-engineering` `prompt-template` `prompt-generator` `prompt-optimizer` `claude` `claude-desktop` `claude-code` `anthropic` `ai-agents` `llm` `cursor` `developer-tools` `desktop-app` `token-budget` `co-star` `zero-dependencies` `token-counter` `openai` `gemini` `llama` `ollama` `chatgpt` `mcp-client`
+With the GitHub CLI:
 
-**Social preview:** Settings, General, Social preview, upload `assets/social-preview.png` (1280x640).
-
-**Features:** enable Issues and Discussions; add the "Report a vulnerability" option under Security.
-
-**Or with the GitHub CLI**
 ```sh
-gh repo edit hugowallsten/askmessy \
-  --description "Type it messy, your AI gets it right. Free app that makes your message clear before it reaches ChatGPT, Claude, Gemini or any AI." \
-  --add-topic mcp --add-topic mcp-server --add-topic model-context-protocol \
-  --add-topic prompt-engineering --add-topic prompt-template --add-topic prompt-generator \
-  --add-topic prompt-optimizer --add-topic claude --add-topic claude-desktop \
-  --add-topic claude-code --add-topic anthropic --add-topic ai-agents --add-topic llm \
-  --add-topic cursor --add-topic developer-tools --add-topic desktop-app \
-  --add-topic token-budget --add-topic co-star --add-topic zero-dependencies --add-topic token-counter --add-topic openai --add-topic gemini \
-  --add-topic llama --add-topic ollama --add-topic chatgpt --add-topic mcp-client
+gh repo rename typeitmessy -R hugowallsten/askmessy
+gh repo edit hugowallsten/typeitmessy --description "Free local MCP server and prompt improver: type messy, get a clear AI prompt with the right industry keywords. Claude, ChatGPT, Cursor, Gemini." \
+  --add-topic mcp --add-topic mcp-server --add-topic model-context-protocol --add-topic prompt-engineering --add-topic prompt-improver --add-topic prompt-optimizer --add-topic prompt-generator --add-topic prompt-templates --add-topic ai-prompts --add-topic claude --add-topic claude-code --add-topic claude-desktop --add-topic chatgpt --add-topic cursor --add-topic gemini --add-topic llm --add-topic ai-tools --add-topic developer-tools --add-topic roleplay-prompts --add-topic swedish
 ```
-
-**Going public:** Settings, General, Danger Zone, Change visibility. Then create a release (tag `v1.0.0`) and attach `ASKmessy.mcpb`.

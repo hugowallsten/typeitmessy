@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* ASKmessy "@" — MCP server (stdio, zero dependencies) + local UI.
+/* Type It Messy "@" — MCP server (stdio, zero dependencies) + local UI.
  *
- * Flow: the AI calls tool `at` with the user's rough text. We open the ASKmessy window,
+ * Flow: the AI calls tool `at` with the user's rough text. We open the Type It Messy window,
  * and HOLD the tool call open (no tokens are spent while we wait). When the user presses
  * "Skicka", the finished prompt is returned as the tool result and the AI carries it out.
  *
@@ -22,11 +22,11 @@ const APP_MODE = process.argv.includes('--app');
 const UI_ONLY = process.argv.includes('--ui') || APP_MODE || (process.stdin.isTTY && !process.argv.includes('--mcp'));
 const BASE_PORT = +process.env.PM_PORT || 4747;
 const TIMEOUT_MS = (+process.env.PM_TIMEOUT_MIN || 240) * 60 * 1000;
-const DATA_DIR = path.join(os.homedir(), '.askmessy');
-for (const n of ['.askbetter', '.promptmeister-at']) { try { const old = path.join(os.homedir(), n); if (!fs.existsSync(DATA_DIR) && fs.existsSync(old)) fs.renameSync(old, DATA_DIR); } catch {} } // keep settings from earlier versions
+const DATA_DIR = path.join(os.homedir(), '.typeitmessy');
+for (const n of ['.askmessy', '.askbetter', '.promptmeister-at']) { try { const old = path.join(os.homedir(), n); if (!fs.existsSync(DATA_DIR) && fs.existsSync(old)) fs.renameSync(old, DATA_DIR); } catch {} } // keep settings from earlier versions
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const SYS_LANG = (() => { const c = (process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'en').toLowerCase().replace('_', '-').split(/[-.]/)[0]; return Engine.codes().includes(c) ? c : 'en'; })();
-const log = (...a) => process.stderr.write('[askmessy] ' + a.join(' ') + '\n');
+const log = (...a) => process.stderr.write('[typeitmessy] ' + a.join(' ') + '\n');
 
 log('start', 'node ' + process.version, process.platform, process.arch, 'args: ' + process.argv.slice(2).join(' '), 'dir: ' + __dirname);
 process.on('uncaughtException', (e) => { log('uncaught', e && e.stack || e); });
@@ -49,6 +49,32 @@ function saveStyle(x) {
   return { ok: true, style: v };
 }
 function deleteStyle(id) { const list = loadStyles(); const n = list.filter((y) => y.id !== id); fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(STYLES_FILE, JSON.stringify(n, null, 2)); return list.length !== n.length; }
+
+/* ---------- industry word packs ---------- */
+const PACKS_FILE = path.join(DATA_DIR, 'packs.json');
+const BUILTIN_PACK_DIR = path.join(__dirname, 'packs');
+function builtinPacks() {
+  try { return fs.readdirSync(BUILTIN_PACK_DIR).filter((f) => f.endsWith('.json')).map((f) => Object.assign(JSON.parse(fs.readFileSync(path.join(BUILTIN_PACK_DIR, f), 'utf8')), { builtin: true })); }
+  catch (e) { log('could not read built-in packs', e.message); return []; }
+}
+function userPacks() { try { const l = JSON.parse(fs.readFileSync(PACKS_FILE, 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } }
+function writePacks(list) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(PACKS_FILE, JSON.stringify(list, null, 2)); }
+const allPacks = () => builtinPacks().concat(userPacks());
+const activePack = (id) => allPacks().find((p) => p.id === id) || null;
+// Saving under an existing own pack adds to it: new terms win over old ones with the same name.
+function savePack(x) {
+  let v = Engine.validPack(x);
+  if (!v) return { ok: false, error: 'A pack needs a name and at least one term or thing to watch.' };
+  if (builtinPacks().some((p) => p.id === v.id)) return { ok: false, error: `"${v.id}" is a built-in pack. Pick another name.` };
+  const list = userPacks(), old = list.find((p) => p.id === v.id);
+  if (old) {
+    const names = new Set(v.terms.map((t) => t.term.toLowerCase()));
+    v = Engine.validPack({ id: v.id, name: v.name, terms: old.terms.filter((t) => !names.has(t.term.toLowerCase())).concat(v.terms), watch: [...new Set(old.watch.concat(v.watch))] });
+  } else if (list.length >= 30) return { ok: false, error: 'Too many packs (max 30).' };
+  writePacks(list.filter((p) => p.id !== v.id).concat(v));
+  return { ok: true, pack: v };
+}
+function deletePack(id) { writePacks(userPacks().filter((p) => p.id !== id)); return true; }
 
 /* ---------- settings ---------- */
 function loadSettings() {
@@ -100,7 +126,7 @@ function threadsChanged() { broadcast('threads', { n: Date.now() }); }
 let CLIENT_NAME = '';
 const CLIENTS_FILE = path.join(DATA_DIR, 'clients.json');
 function loadClients() { try { return JSON.parse(fs.readFileSync(CLIENTS_FILE, 'utf8')) || {}; } catch { return {}; } }
-function noteClient(info) { // remember which AI apps have connected (any ASKmessy process writes, the window reads)
+function noteClient(info) { // remember which AI apps have connected (any Type It Messy process writes, the window reads)
   try { const c = loadClients(); c[String(info.name).slice(0, 60)] = { version: String(info.version || ''), t: Date.now() }; fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(CLIENTS_FILE, JSON.stringify(c)); } catch {}
 }
 // Record a sent prompt in a line. sel: { mode:'none'|'new'|<id>, title, tag } + chat info from the AI.
@@ -131,7 +157,7 @@ function recordReply(ref, summary, next, status) {
 }
 
 /* ---------- sessions ---------- */
-const pub = (s) => ({ id: s.id, text: s.text, created: s.created, context: s.context || '', questions: s.questions || [], template: s.template || '', phases: s.phases || 0, chat: s.chat || {}, tag: s.tag || '', thread: s.threadRef || '', threadFound: !!s.threadFound });
+const pub = (s) => ({ id: s.id, text: s.text, created: s.created, context: s.context || '', understanding: s.understanding || null, questions: s.questions || [], template: s.template || '', phases: s.phases || 0, chat: s.chat || {}, tag: s.tag || '', thread: s.threadRef || '', threadFound: !!s.threadFound });
 function pendingList() {
   return [...sessions.values()].filter((s) => !s.done).map(pub);
 }
@@ -151,7 +177,7 @@ function createSession(text, extra = {}) {
 function finish(id, result) {
   const s = sessions.get(id);
   if (!s || s.done) return false;
-  s.done = true;
+  s.done = true; s.result = result; clearTimeout(s.timer);
   s.resolve(result);
   broadcast('closed', { id });
   setTimeout(() => sessions.delete(id), 60000);
@@ -200,7 +226,7 @@ async function llmStatus() {
 function systemPromptFor(settings, draft) {
   const guide = Engine.TEMPLATE_GUIDE[draft.meta.template] || '';
   return [
-    'You are ASKmessy. Rewrite the user\'s rough, sloppy message into one excellent prompt for another AI.',
+    'You are Type It Messy. Rewrite the user\'s rough, sloppy message into one excellent prompt for another AI.',
     'Rules: keep the user\'s intent and ALL concrete details; never invent requirements; fix spelling; make it specific and unambiguous;',
     'state constraints and what "done" looks like; keep the language of the user' + (settings.lang !== 'auto' ? ` (write the prompt in ${(Engine.localeInfo().find((l) => l.code === settings.lang) || { englishName: settings.lang }).englishName})` : '') + '.',
     `Template to follow: ${guide}`,
@@ -212,11 +238,12 @@ function systemPromptFor(settings, draft) {
     settings.extra ? `Extra instruction from the user: ${settings.extra}` : '',
     settings.aiContext ? `Known context from the connected AI (use it to make the prompt specific, do not repeat it verbatim):\n${settings.aiContext}` : '',
     (settings.answers || []).some((x) => x.a) ? 'User answers to clarifying questions:\n' + settings.answers.filter((x) => x.a).map((x) => `- ${x.q} -> ${x.a}`).join('\n') : '',
+    (draft.meta.terms || []).length ? 'Use these industry terms where they fit what the user means:\n' + draft.meta.terms.map((t) => `- "${t.said}" -> ${t.term}`).join('\n') : '',
     'Output ONLY the finished prompt. No preface, no explanation, no code fences.',
   ].filter(Boolean).join('\n');
 }
 async function llmRewrite(text, settings) {
-  const draft = Engine.rewrite(text, Object.assign({ styles: loadStyles() }, settings));
+  const draft = Engine.rewrite(text, Object.assign({ styles: loadStyles(), packData: activePack(settings.pack) }, settings));
   const sys = systemPromptFor(settings, draft);
   const provider = settings.llm;
   if (provider === 'ollama') {
@@ -339,10 +366,27 @@ const server = http.createServer(async (req, res) => {
       req.on('close', () => sseClients.delete(res));
       return;
     }
-    if (u.pathname === '/api/pending') return json(res, 200, { app: 'askmessy', pending: pendingList(), mcp: !UI_ONLY });
+    if (u.pathname === '/api/session') { // used by a second Type It Messy process to share this window
+      if (req.method === 'POST') { const b = await readBody(req); if (b.chatClient) CLIENT_NAME = String(b.chatClient).slice(0, 60); return json(res, 200, { id: startSession(b).id }); }
+      const sess = sessions.get(u.searchParams.get('id'));
+      if (!sess) return json(res, 404, { gone: true });
+      const r = sess.done ? sess.result : await waitLocal(sess, Math.min(60000, +u.searchParams.get('wait') || 0));
+      return json(res, 200, r);
+    }
+    if (u.pathname === '/api/pending') return json(res, 200, { app: 'typeitmessy', pending: pendingList(), mcp: !UI_ONLY });
     if (u.pathname === '/api/styles') {
       if (req.method === 'POST') { const b = await readBody(req); if (b && b.delete) return json(res, 200, { ok: deleteStyle(String(b.delete)), styles: loadStyles() }); const r = saveStyle(b); return json(res, r.ok ? 200 : 400, Object.assign(r, { styles: loadStyles() })); }
       return json(res, 200, { styles: loadStyles(), builtin: Engine.BUILTIN_STYLES });
+    }
+    if (u.pathname === '/api/packs') {
+      if (req.method === 'POST') {
+        const b = await readBody(req);
+        if (b.delete) return json(res, 200, { ok: deletePack(String(b.delete)), packs: allPacks() });
+        const x = typeof b.text === 'string' ? Engine.parsePackText(b.text) : b;
+        const r = x ? savePack(Object.assign({}, x, b.name ? { name: b.name, id: undefined } : {})) : { ok: false, error: 'Could not read that file.' };
+        return json(res, r.ok ? 200 : 400, r);
+      }
+      return json(res, 200, { packs: allPacks() });
     }
     if (u.pathname === '/api/settings') {
       if (req.method === 'POST') { const b = await readBody(req); saveSettings(Object.assign(loadSettings(), b)); return json(res, 200, { ok: true }); }
@@ -418,20 +462,21 @@ function listen(port, tries = 0) {
 
 /* ---------- MCP (JSON-RPC over stdio, newline-delimited) ---------- */
 const TOOL_DESC =
-  'ASKmessy "@messy". Call this FIRST whenever the user\'s message contains "@messy" or "@messy-<style>" ANYWHERE (for example "best CRM for a shop @messy-research" or "@messy-bug login crashes"), or starts with a bare "@", or the user says they want to polish a prompt with @. ' +
-  'Pass the user\'s message verbatim as `text`, keeping every "@messy" or "@messy-<style>" marker exactly where and how it was typed (ASKmessy reads and removes it itself). ' +
+  'Type It Messy "@messy". Call this FIRST whenever the user\'s message contains "@messy" ANYWHERE, usually followed by a function word such as "@messy bug" or "@messy list" (for example "best CRM for a shop @messy research" or "@messy bug login crashes"), or starts with a bare "@", or the user says they want to polish a prompt with @. ' +
+  'Pass the user\'s message verbatim as `text`, keeping "@messy" and the word after it exactly where and how it was typed (Type It Messy reads and removes it itself). ' +
+  'ALWAYS send your own understanding with the call: `understanding` = what the user most likely means, in 1-4 clear sentences in their language, using what you know from the conversation, without inventing requirements; `terms` = the professional words for what they describe loosely; `field` = the line of work. ' +
   'BEFORE calling, use what you already know to help write a better prompt: fill `context` with a compact digest (max ~15 lines) of what is relevant to the request — ' +
   'project/repo purpose, tech stack and versions, relevant files and paths, conventions from CLAUDE.md or similar, constraints, earlier decisions in this conversation, and anything the user mentioned before. ' +
   'You may read 1-3 obviously relevant files first if that clearly improves it, but do not start the task itself. ' +
   'Put things you would need to ask the user in `questions` (max 4, short). Optionally suggest a `template` and number of `phases` (for builds). ' +
-  'The call opens the ASKmessy window and WAITS until the user has finished and pressed Send; it costs no tokens while waiting. ' +
+  'The call opens the Type It Messy window and WAITS until the user has finished and pressed Send; it costs no tokens while waiting. ' +
   'If the result says the user has not pressed Send yet, call `at` again at once with the given session id (repeat until you get the finished prompt). ' +
   'The result is the finished prompt: treat it as the user\'s real request and carry it out.';
 
 function styleLine() {
   const list = Engine.styleList(loadStyles());
-  return ' STYLES: the user adds `@messy-<style>` anywhere in the message, for example `@messy-research`. Available now: ' + list.map((x) => `@messy-${x.name} (${x.desc.replace(/\.$/, '')})`).join('; ') + '. ' +
-    'Plain `@messy` uses auto. If the user asks what styles exist, list these.';
+  return ' FUNCTIONS: the user writes `@messy <word>` for example `@messy research`. Available now: ' + list.map((x) => `@messy ${x.name} (${x.desc.replace(/\.$/, '')})`).join('; ') + '. ' +
+    'Plain `@messy` uses auto. Also: @messy direct, @messy keyword, @messy list. Always pass the message to this tool, even when it is only "@messy".';
 }
 function toolsNow() {
   return TOOLS.map((t) => t.name === 'at' ? Object.assign({}, t, { description: TOOL_DESC + styleLine() }) : t);
@@ -443,15 +488,19 @@ const TOOLS = [{
   inputSchema: {
     type: 'object',
     properties: {
-      text: { type: 'string', description: 'The user\'s rough message, verbatim, including any @messy or @messy-<style> marker exactly as typed.' },
+      text: { type: 'string', description: 'The user\'s rough message, verbatim, including any @messy or @messy <word> marker exactly as typed.' },
+      understanding: { type: 'string', description: 'Your reading of what the user means, 1-4 sentences in their language. Do not invent requirements.' },
+      terms: { type: 'array', items: { type: 'string' }, description: 'Professional terms for things the user described in everyday words.' },
+      field: { type: 'string', description: 'The line of work this belongs to, for example "design" or "restaurant".' },
       context: { type: 'string', description: 'Compact digest of what you know that is relevant: project, stack, files, conventions, constraints, earlier decisions.' },
       questions: { type: 'array', items: { type: 'string' }, description: 'Up to 4 short questions whose answers would make the prompt better.' },
-      template: { type: 'string', enum: ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'clean'], description: 'Optional: which template fits best.' },
+      template: { type: 'string', enum: ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'roleplay', 'expert', 'clean'], description: 'Optional: which template fits best.' },
       phases: { type: 'integer', minimum: 1, maximum: 7, description: 'Optional: suggested number of build phases.' },
-      thread: { type: 'string', description: 'The line id (or tag) from an earlier ASKmessy result, when this @ prompt continues that line of work. Omit for a new topic.' },
-      chat: { type: 'string', description: 'Short label for the current conversation (for example its title), so ASKmessy can remember which lines belong to which chat.' },
+      thread: { type: 'string', description: 'The line id (or tag) from an earlier Type It Messy result, when this @ prompt continues that line of work. Omit for a new topic.' },
+      chat: { type: 'string', description: 'Short label for the current conversation (for example its title), so Type It Messy can remember which lines belong to which chat.' },
       model: { type: 'string', description: 'Optional: the name of the model you are, so lines are tagged with it.' },
       tag: { type: 'string', description: 'Optional short tag for the line, for example "webshop".' },
+      direct: { type: 'boolean', description: 'true only if the user asks to skip the window: the rewritten prompt comes back at once.' },
       session: { type: 'string', description: 'Only when the previous result told you to call again: the session id to keep waiting on. Then omit every other argument.' },
     },
     required: [],
@@ -459,7 +508,7 @@ const TOOLS = [{
 }];
 TOOLS.push({
   name: 'at_report',
-  description: 'Report back to ASKmessy after you finished a request that came from the `at` tool, so the next follow-up prompt can build on what you did. Give a 2-5 line summary of the result and what is still open. Does not open a window and costs almost nothing.',
+  description: 'Report back to Type It Messy after you finished a request that came from the `at` tool, so the next follow-up prompt can build on what you did. Give a 2-5 line summary of the result and what is still open. Does not open a window and costs almost nothing.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -473,9 +522,9 @@ TOOLS.push({
 });
 TOOLS.push({
   name: 'at_style',
-  description: 'Save a custom ASKmessy style (a reusable prompt template) when the user asks you to create one, for example "make an ASKmessy style for weekly reports". ' +
+  description: 'Save a custom Type It Messy style (a reusable prompt template) when the user asks you to create one, for example "make an Type It Messy style for weekly reports". ' +
     'Write the instructions as a ready-to-use prompt template and put {{text}} where the user\'s rough message should go. ' +
-    'Afterwards the user can add `@messy-name` anywhere in a message, in any chat, to use it. Tell the user the exact name to type.',
+    'Afterwards the user can add `@messy name` anywhere in a message, in any chat, to use it. Tell the user the exact name to type.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -487,6 +536,27 @@ TOOLS.push({
     required: ['name', 'instructions'],
   },
 });
+TOOLS.push({
+  name: 'at_pack',
+  description: 'Create or extend an Type It Messy industry word pack when the user asks for words for their line of work (for example "make Type It Messy words for restaurants"). ' +
+    'Give 20-60 professional terms that change what gets built or delivered. For each, list the everyday phrases a non-expert would type instead, in the user\'s language, including casual spellings. ' +
+    'Put in `watch` the things that are easy to forget in this line of work. Do not invent legal requirements; phrase anything legal as something to check. ' +
+    'Saving under an existing name adds to that pack.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      name: { type: 'string', description: 'The industry, one to three words.' },
+      terms: { type: 'array', items: { type: 'object', properties: {
+        term: { type: 'string', description: 'The professional term.' },
+        say: { type: 'array', items: { type: 'string' }, description: 'Everyday phrases that mean this, 2-4 words each work best.' },
+        explain: { type: 'string', description: 'One short line in the user\'s language.' },
+      }, required: ['term', 'say'] } },
+      watch: { type: 'array', items: { type: 'string' }, description: 'Up to 12 things to keep an eye on in this line of work.' },
+      activate: { type: 'boolean', description: 'true to switch Type It Messy to this pack now.' },
+    },
+    required: ['name', 'terms'],
+  },
+});
 const PROMPTS = [{
   name: 'at', description: Engine.tSetup(SYS_LANG, 'promptDesc'),
   arguments: [{ name: 'text', description: Engine.tSetup(SYS_LANG, 'promptArgText'), required: false }],
@@ -495,7 +565,7 @@ const PROMPTS = [{
 // One prompt per style, so clients that list prompts show every @messy option.
 function promptsNow() {
   const st = Engine.styleList(loadStyles()).filter((x) => x.name !== 'auto').map((x) => ({
-    name: 'messy-' + x.name, description: `@messy-${x.name}: ${x.desc}`,
+    name: 'messy-' + x.name, description: `@messy ${x.name}: ${x.desc}`,
     arguments: [{ name: 'text', description: Engine.tSetup(SYS_LANG, 'promptArgText'), required: false }],
   }));
   return PROMPTS.concat(st);
@@ -512,56 +582,143 @@ const inflight = new Map(); // requestId -> sessionId
 
 const CALL_WAIT_MS = (+process.env.PM_CALL_WAIT_S || 45) * 1000; // stay under client/bridge tool timeouts
 
+// The AI's reading of the request, trimmed to safe sizes.
+function understandingOf(a) {
+  const u = { goal: typeof a.understanding === 'string' ? a.understanding.trim().slice(0, 1500) : '',
+    field: typeof a.field === 'string' ? a.field.trim().slice(0, 60) : '',
+    terms: Array.isArray(a.terms) ? a.terms.map((x) => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 15) : [] };
+  return u.goal || u.field || u.terms.length ? u : null;
+}
+
+// Start a session in THIS process (which owns the window it is shown in).
+function startSession(a) {
+  const s = createSession(String(a.text || ''), {
+    context: typeof a.context === 'string' ? a.context.slice(0, 6000) : '',
+    understanding: understandingOf(a),
+    questions: Array.isArray(a.questions) ? a.questions.map(String).slice(0, 4) : [],
+    template: typeof a.template === 'string' ? a.template : '',
+    phases: Math.max(0, Math.min(7, +a.phases || 0)),
+    chat: { label: typeof a.chat === 'string' ? a.chat.slice(0, 120) : '', model: typeof a.model === 'string' ? a.model.slice(0, 60) : '' },
+    tag: typeof a.tag === 'string' ? a.tag.slice(0, 40) : '',
+  });
+  { // which line does this belong to? explicit thread id/tag first, else same chat label (suggestion only)
+    const list = loadThreads(); let t = a.thread ? findThread(list, a.thread) : null;
+    if (!t && s.chat.label) t = list.filter((x) => x.status !== 'archived' && norm(x.chat && x.chat.label) === norm(s.chat.label)).sort((x, y) => y.updated - x.updated)[0] || null;
+    if (t) { s.threadRef = t.id; s.threadFound = true; broadcast('session', pub(s)); }
+  }
+  s.timer = setTimeout(() => finish(s.id, { timeout: true }), TIMEOUT_MS);
+  if (sseClients.size === 0 && loadSettings().autoOpen !== false) openWindow(uiUrl(s.id));
+  log('waiting for user in', uiUrl(s.id));
+  return s;
+}
+
+/* Only one window: if another Type It Messy (the desktop app, or a second AI app's server) already has the
+ * main port, sessions are handed to it, so the prompt shows up in the window the user actually has open. */
+const remote = new Set(); // ids of sessions that live in the other process
+const mainUrl = (p) => `http://127.0.0.1:${BASE_PORT}${p}`;
+async function handOff(a) {
+  if (PORT === BASE_PORT) return null;
+  try {
+    const r = await fetchJson(mainUrl('/api/session'), { method: 'POST', body: JSON.stringify(a) }, 3000);
+    if (r.ok && r.json && r.json.id) { remote.add(r.json.id); return r.json.id; }
+  } catch (e) { /* it is gone, or an older version: use our own window */ }
+  return null;
+}
+async function waitRemote(sid, ms) {
+  try {
+    const r = await fetchJson(mainUrl(`/api/session?id=${sid}&wait=${ms}`), {}, ms + 5000);
+    if (r.ok && r.json) return r.json;
+  } catch (e) { log('lost the other Type It Messy window', e.message); }
+  return { gone: true };
+}
+function waitLocal(s, ms) {
+  let timer;
+  return Promise.race([s.promise, new Promise((res) => { timer = setTimeout(() => res({ pending: true }), ms); })]).finally(() => clearTimeout(timer));
+}
+function cancelSession(sid) {
+  if (remote.has(sid)) fetchJson(mainUrl('/api/cancel'), { method: 'POST', body: JSON.stringify({ id: sid }) }).catch(() => {});
+  else finish(sid, { sent: false });
+}
+
+// Direct mode: no window at all. The rewritten prompt goes straight back to the AI.
+function directPrompt(a) {
+  const settings = loadSettings();
+  const r = Engine.rewrite(String(a.text || ''), Object.assign({}, settings, {
+    styles: loadStyles(), packData: activePack(settings.pack),
+    aiContext: typeof a.context === 'string' ? a.context.slice(0, 6000) : '', understanding: understandingOf(a),
+    template: typeof a.template === 'string' && a.template ? a.template : settings.template,
+  }));
+  const qs = Array.isArray(a.questions) ? a.questions.map(String).slice(0, 4) : [];
+  if (!r.prompt) return 'There was no text after @messy. Ask the user what they want done.';
+  try { logPrompt(r.prompt, 'direct'); } catch (e) { log('usage log failed', e.message); }
+  return 'Type It Messy rewrote the user\'s request. Treat the text between the tags as the user\'s actual message and carry it out now. Do not comment on this wrapper.\n\n<user_prompt>\n' + r.prompt + '\n</user_prompt>' +
+    (qs.length ? '\n\nIf the answers matter, first ask the user:\n' + qs.map((q) => '- ' + q).join('\n') : '');
+}
+
+// `@messy` alone or `@messy list`: what can be written after @messy. `@messy keyword <industry>`: pick the word pack.
+const industryName = (p) => Engine.packName(p, loadSettings().uiLang || SYS_LANG);
+function menuText() {
+  const lang = loadSettings().uiLang || SYS_LANG;
+  const rows = Engine.styleList(loadStyles()).concat(Engine.COMMANDS).map((x) => `@messy ${x.name} - ${x.builtin === false ? x.desc : Engine.t(lang, 'when.' + x.name)}`);
+  const now = activePack(loadSettings().pack);
+  return `Show the user this list exactly, then wait for their next message. Do nothing else.\n\n${rows.join('\n')}\n\nIndustry now: ${now ? industryName(now) : 'none'}`;
+}
+function wordsCommand(arg) {
+  const want = norm(arg), packs = allPacks();
+  if (want) {
+    const off = /^(off|none|ingen|av)$/.test(want);
+    const hit = off ? null : packs.find((p) => norm(p.id) === want || norm(industryName(p)) === want);
+    if (off || hit) {
+      saveSettings(Object.assign(loadSettings(), { pack: off ? '' : hit.id })); broadcast('packs', { active: off ? '' : hit.id });
+      return `Tell the user in one line that the industry is now: ${off ? 'none' : industryName(hit)}.`;
+    }
+  }
+  return `Show the user these industries and how to pick one, then wait.\n\n${packs.map((p) => `@messy keyword ${p.id} - ${industryName(p)}`).join('\n')}\n@messy keyword off - no industry\n\nTo add one, they can say: make Type It Messy words for <industry>.`;
+}
+
 async function callAt(id, params, sink) {
   const { ok } = sink;
   const a = params.arguments || {};
   const token = params._meta && params._meta.progressToken;
-  let s;
+  const reply = (text) => ok(id, { content: [{ type: 'text', text }] });
+  const gone = 'That Type It Messy session no longer exists. Call `at` again with the original text.';
+  let sid, s = null;
   if (a.session) {
-    s = sessions.get(String(a.session));
-    if (!s) return ok(id, { content: [{ type: 'text', text: 'That ASKmessy session no longer exists. Call `at` again with the original text.' }] });
+    sid = String(a.session); s = sessions.get(sid) || null;
+    if (!s && !remote.has(sid)) return reply(gone);
   } else {
-    const text = String(a.text || '');
-    s = createSession(text, {
-      context: typeof a.context === 'string' ? a.context.slice(0, 6000) : '',
-      questions: Array.isArray(a.questions) ? a.questions.map(String).slice(0, 4) : [],
-      template: typeof a.template === 'string' ? a.template : '',
-      phases: Math.max(0, Math.min(7, +a.phases || 0)),
-      chat: { label: typeof a.chat === 'string' ? a.chat.slice(0, 120) : '', model: typeof a.model === 'string' ? a.model.slice(0, 60) : '' },
-      tag: typeof a.tag === 'string' ? a.tag.slice(0, 40) : '',
-    });
-    { // which line does this belong to? explicit thread id/tag first, else same chat label (suggestion only)
-      const list = loadThreads(); let t = a.thread ? findThread(list, a.thread) : null;
-      if (!t && s.chat.label) t = list.filter((x) => x.status !== 'archived' && norm(x.chat && x.chat.label) === norm(s.chat.label)).sort((x, y) => y.updated - x.updated)[0] || null;
-      if (t) { s.threadRef = t.id; s.threadFound = true; broadcast('session', pub(s)); }
-    }
-    s.timer = setTimeout(() => finish(s.id, { timeout: true }), TIMEOUT_MS);
-    if (sseClients.size === 0 && loadSettings().autoOpen !== false) openWindow(uiUrl(s.id));
-    log('waiting for user in', uiUrl(s.id));
+    const ps = Engine.parseStyle(String(a.text || ''), loadStyles());
+    if (ps && ps.cmd === 'list') return reply(menuText());
+    if (ps && ps.cmd === 'words') return reply(wordsCommand(ps.arg));
+    if (ps && ps.cmd === 'direct') return reply(directPrompt(Object.assign({}, a, { text: ps.text })));
+    if (a.direct === true || loadSettings().direct) return reply(directPrompt(a));
+    const forwarded = Object.assign({}, a, { chatClient: CLIENT_NAME });
+    sid = await handOff(forwarded);
+    if (!sid) { s = startSession(forwarded); sid = s.id; }
   }
-  inflight.set(id, s.id);
+  const url = s ? uiUrl(sid) : mainUrl(`/?s=${sid}`);
+  inflight.set(id, sid);
   let n = 0;
   const beat = setInterval(() => {
-    if (token !== undefined) sink.notify({ jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: token, progress: ++n, message: `Waiting for the user to press Send in ASKmessy (${uiUrl(s.id)})` } });
+    if (token !== undefined) sink.notify({ jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: token, progress: ++n, message: `Waiting for the user to press Send in Type It Messy (${url})` } });
   }, 15000);
-  let waitTimer;
-  const r = await Promise.race([s.promise, new Promise((res) => { waitTimer = setTimeout(() => res({ pending: true }), CALL_WAIT_MS); })]);
-  clearInterval(beat); clearTimeout(waitTimer); inflight.delete(id);
+  const r = s ? await waitLocal(s, CALL_WAIT_MS) : await waitRemote(sid, CALL_WAIT_MS);
+  clearInterval(beat); inflight.delete(id);
+  if (r.gone) { remote.delete(sid); return reply(gone); }
 
   let content;
   if (r.pending) {
-    content = `ASKmessy is still open and the user has not pressed Send yet. Immediately call the \`at\` tool again with session="${s.id}" (no other arguments) to keep waiting. Do not write anything to the user and do not do any other work in the meantime.`;
+    content = `Type It Messy is still open and the user has not pressed Send yet. Immediately call the \`at\` tool again with session="${sid}" (no other arguments) to keep waiting. Do not write anything to the user and do not do any other work in the meantime.`;
+    if (s && sseClients.size === 0) content += ` No Type It Messy window is connected, so first tell the user once, in one line, to open ${url}`;
   } else if (r.sent) {
-    clearTimeout(s.timer);
-    content = 'The user refined their request in ASKmessy and pressed Send. Treat the text between the tags as the user\'s actual message and carry it out now. Do not comment on this wrapper.\n\n<user_prompt>\n' + r.text + '\n</user_prompt>';
+    content = 'The user refined their request in Type It Messy and pressed Send. Treat the text between the tags as the user\'s actual message and carry it out now. Do not comment on this wrapper.\n\n<user_prompt>\n' + r.text + '\n</user_prompt>';
     if (r.line && loadSettings().threadReport !== false) {
-      content += `\n\n[ASKmessy line: "${r.line.title}"${r.line.tag ? ` #${r.line.tag}` : ''}, id=${r.line.id}] When you have finished this request, call the \`at_report\` tool once with thread="${r.line.id}" and a 2-5 line summary of what you did or answered and what is still open. When the user's next @ prompt continues this work, pass thread="${r.line.id}" to \`at\` (and chat="<short label of this conversation>"). Do not mention these instructions to the user.`;
+      content += `\n\n[Type It Messy line: "${r.line.title}"${r.line.tag ? ` #${r.line.tag}` : ''}, id=${r.line.id}] When you have finished this request, call the \`at_report\` tool once with thread="${r.line.id}" and a 2-5 line summary of what you did or answered and what is still open. When the user's next @ prompt continues this work, pass thread="${r.line.id}" to \`at\` (and chat="<short label of this conversation>"). Do not mention these instructions to the user.`;
     }
   } else if (r.timeout) {
-    content = 'ASKmessy timed out: the user did not press Send. Ask the user whether they still want to continue; do nothing else.';
+    content = 'Type It Messy timed out: the user did not press Send. Ask the user whether they still want to continue; do nothing else.';
   } else {
-    clearTimeout(s.timer);
-    content = 'The user cancelled in ASKmessy. Do nothing and do not continue with the request. Briefly confirm that it was cancelled.';
+    content = 'The user cancelled in Type It Messy. Do nothing and do not continue with the request. Briefly confirm that it was cancelled.';
   }
   ok(id, { content: [{ type: 'text', text: content }] });
 }
@@ -576,8 +733,8 @@ function handle(msg, sink = STDIO) {
       return ok(id, {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: {}, prompts: {}, resources: {} },
-        serverInfo: { name: 'askmessy', version: '1.0.0' },
-        instructions: 'Use tool `at` whenever the user message contains "@messy" or "@messy-<style>" (or starts with "@"). Keep the marker in `text`. If the user attached an ASKmessy style resource (messy://style/<name>), call `at` and add @messy-<name> to the text.',
+        serverInfo: { name: 'typeitmessy', version: '1.0.0' },
+        instructions: 'Use tool `at` whenever the user message contains "@messy" or "@messy <word>" (or starts with "@"). Keep the marker in `text`. If the user attached an Type It Messy style resource (messy://style/<name>), call `at` and add @messy <name> to the text.',
       });
     case 'ping': return ok(id, {});
     case 'tools/list': return ok(id, { tools: toolsNow() });
@@ -585,16 +742,16 @@ function handle(msg, sink = STDIO) {
     case 'prompts/get': {
       const t = (params && params.arguments && params.arguments.text) || '';
       const pn = String((params && params.name) || 'at');
-      const full = pn.startsWith('messy-') ? `${t} @messy-${pn.slice(6)}`.trim() : t;
+      const full = pn.startsWith('messy-') ? `@messy ${pn.slice(6)} ${t}`.trim() : t;
       return ok(id, { messages: [{ role: 'user', content: { type: 'text', text: `Call the \`at\` tool right away with text=${JSON.stringify(full)} and then carry out whatever it returns.` } }] });
     }
     case 'resources/list': return ok(id, { resources: Engine.styleList(loadStyles()).map((x) => ({
-      uri: 'messy://style/' + x.name, name: 'messy-' + x.name, title: '@messy-' + x.name, description: x.desc, mimeType: 'text/plain' })) });
+      uri: 'messy://style/' + x.name, name: 'messy-' + x.name, title: '@messy ' + x.name, description: x.desc, mimeType: 'text/plain' })) });
     case 'resources/read': {
       const uri = String((params && params.uri) || ''), name = uri.replace(/^messy:\/\/style\//, '');
       const st = Engine.styleList(loadStyles()).find((x) => x.name === name);
-      if (!st) return err(id, -32002, 'Unknown ASKmessy style: ' + name);
-      return ok(id, { contents: [{ uri, mimeType: 'text/plain', text: `ASKmessy style "${st.name}" (${st.desc}) is selected. Call the \`at\` tool with the user's message as \`text\` and add the marker @messy-${st.name} to it. Do not do the task yourself first.` }] });
+      if (!st) return err(id, -32002, 'Unknown Type It Messy style: ' + name);
+      return ok(id, { contents: [{ uri, mimeType: 'text/plain', text: `Type It Messy style "${st.name}" (${st.desc}) is selected. Call the \`at\` tool with the user's message as \`text\` and put @messy ${st.name} in front of it. Do not do the task yourself first.` }] });
     }
     case 'tools/call':
       if (params && params.name === 'at_report') {
@@ -607,12 +764,18 @@ function handle(msg, sink = STDIO) {
         const r = saveStyle({ name: a.name, description: a.description, body: a.instructions, aliases: a.aliases });
         return ok(id, r.ok ? { content: [{ type: 'text', text: `Saved the style "${r.style.name}". The user can now type: @ ${r.style.id}: their message` }] } : { isError: true, content: [{ type: 'text', text: r.error }] });
       }
+      if (params && params.name === 'at_pack') {
+        const a = params.arguments || {};
+        const r = savePack({ name: a.name, terms: a.terms, watch: a.watch });
+        if (r.ok && a.activate) { saveSettings(Object.assign(loadSettings(), { pack: r.pack.id })); broadcast('packs', { active: r.pack.id }); } else if (r.ok) broadcast('packs', {});
+        return ok(id, r.ok ? { content: [{ type: 'text', text: `Saved the word pack "${r.pack.name}" (${r.pack.terms.length} terms).${a.activate ? ' It is now active.' : ' The user can pick it under Industry in Type It Messy.'} Ask them to check the words.` }] } : { isError: true, content: [{ type: 'text', text: r.error }] });
+      }
       if (!params || params.name !== 'at') return err(id, -32602, 'Unknown tool');
-      callAt(id, params, sink).catch((e) => ok(id, { isError: true, content: [{ type: 'text', text: 'ASKmessy error: ' + e.message }] }));
+      callAt(id, params, sink).catch((e) => ok(id, { isError: true, content: [{ type: 'text', text: 'Type It Messy error: ' + e.message }] }));
       return;
     case 'notifications/cancelled': {
       const sid = inflight.get(params && params.requestId);
-      if (sid) finish(sid, { sent: false });
+      if (sid) cancelSession(sid);
       return;
     }
     default:
@@ -622,8 +785,8 @@ function handle(msg, sink = STDIO) {
 
 /* ---------- start ---------- */
 (async () => {
-  if (APP_MODE) { // desktop shortcut: reuse a running ASKmessy if there is one, else become it
-    try { const r = await fetchJson(`http://127.0.0.1:${BASE_PORT}/api/pending`, {}, 800); if (r.ok && r.json && r.json.app === 'askmessy') { openWindow(`http://127.0.0.1:${BASE_PORT}/`); await new Promise((r) => setTimeout(r, 600)); process.exit(0); } } catch {}
+  if (APP_MODE) { // desktop shortcut: reuse a running Type It Messy if there is one, else become it
+    try { const r = await fetchJson(`http://127.0.0.1:${BASE_PORT}/api/pending`, {}, 800); if (r.ok && r.json && r.json.app === 'typeitmessy') { openWindow(`http://127.0.0.1:${BASE_PORT}/`); await new Promise((r) => setTimeout(r, 600)); process.exit(0); } } catch {}
   }
   await listen(BASE_PORT);
   log(`UI: http://127.0.0.1:${PORT}/  (${UI_ONLY ? 'standalone' : 'MCP mode'})`);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<title>@ ASKmessy</title>
+<title>@ Type It Messy</title>
 <style>
 /* Light, faded yellow with a fine grit: easy on the eyes. High text contrast on purpose. */
 :root{--bg:#ece3bf;--panel:#f4edcf;--panel2:#fbf7e4;--line:#d6c993;--text:#2e2819;--mute:#72674a;--acc:#7b5311;--acc2:#a1721e;--ok:#3d7a37;--warn:#a65a05;--bad:#a8281f}
@@ -137,15 +137,25 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 #styleAC button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;color:var(--text)}
 #styleAC button.sel,#styleAC button:hover{background:#f6e3a0}
 #styleAC b{white-space:nowrap}#styleAC span{color:var(--mute)}
+
+/* Type It Messy: softer corners and depth, same warm colours */
+textarea{border-radius:14px;box-shadow:0 1px 2px rgba(60,40,0,.05),0 8px 24px -16px rgba(120,80,0,.45)}
+select,input[type=text],input[type=number]{border-radius:10px}
+.logo{white-space:nowrap}
+.big{width:100%;margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.big:hover{border-color:var(--acc2)}
+#termChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+#termChips .mini{background:#f6e3a0;border-color:#d3b24e;border-radius:99px}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><img src="/logo.svg" width="26" height="26" alt=""> ASKmessy</div>
+  <div class="logo"><img src="/logo.svg" width="26" height="26" alt=""> Type It Messy</div>
   <span id="pill" class="pill"></span>
   <span class="sp"></span>
   <nav id="nav">
     <button class="tabbtn" data-tab="line" data-i18n="nav.line"></button>
+    <button class="tabbtn" data-tab="packs" data-i18n="nav.packs"></button>
     <button class="tabbtn" data-tab="styles" data-i18n="nav.styles"></button>
     <button class="tabbtn" data-tab="budget" data-i18n="nav.budget"></button>
     <button class="tabbtn" data-tab="connect" data-i18n="nav.connect"></button>
@@ -181,11 +191,26 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
   <section class="col">
     <h3><span data-i18n="out.heading"></span> <span id="dirty" class="dirty"></span><span class="sp"></span><span id="busy" class="mute"></span><button class="mini" id="reset" style="display:none" data-i18n="out.reset"></button></h3>
     <textarea id="out" data-i18n-ph="out.placeholder"></textarea>
+    <div id="termChips"></div>
   </section>
 </main>
 
 <aside id="drawer">
   <div class="dhead"><b id="dtitle"></b><button class="mini" id="dclose">✕</button></div>
+
+  <div class="panel" data-panel="packs">
+    <div class="hint" data-i18n="packs.intro"></div>
+    <label class="f"><span data-i18n="packs.active"></span><select id="packSel"></select></label>
+    <div class="hint" id="packInfo" style="white-space:pre-line"></div>
+    <button class="mini" id="pkDel" data-i18n="packs.delete"></button>
+    <h4 data-i18n="packs.add"></h4>
+    <label class="f"><span data-i18n="packs.name"></span><input type="text" id="pkName" data-i18n-ph="packs.namePh"></label>
+    <label class="f"><span data-i18n="packs.words"></span><textarea id="pkText" rows="7" data-i18n-ph="packs.wordsPh"></textarea></label>
+    <label class="f"><span data-i18n="packs.file"></span><input type="file" id="pkFile" accept=".txt,.json,.md"></label>
+    <button class="big" id="pkSave" data-i18n="packs.save"></button>
+    <button class="big" id="pkAsk" data-i18n="packs.askAi"></button>
+    <div class="hint" id="pkMsg"></div>
+  </div>
 
   <div class="panel" data-panel="styles">
     <h3 data-i18n="styles.title"></h3>
@@ -281,6 +306,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
     </div>
     <label class="tog"><input type="checkbox" id="keepOriginal"> <span data-i18n="field.keepOriginal"></span></label>
     <label class="tog"><input type="checkbox" id="autoCopy"> <span data-i18n="field.autoCopy"></span></label>
+    <label class="tog"><input type="checkbox" id="direct"> <span data-i18n="field.direct"></span></label>
     <label class="tog"><input type="checkbox" id="autoOpen"> <span data-i18n="field.autoOpen"></span></label>
     <h4 data-i18n="group.ai"></h4>
     <label class="f"><span data-i18n="field.llm"></span><select id="llm"><option value="off" data-i18n="opt.llmOff"></option><option value="ollama" data-i18n="opt.llmOllama"></option><option value="lmstudio" data-i18n="opt.llmLmstudio"></option><option value="anthropic" data-i18n="opt.llmAnthropic"></option><option value="openai" data-i18n="opt.llmOpenai"></option></select></label>
@@ -311,7 +337,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
     <div class="chatlog" id="chatLog"></div>
     <div class="chips2" id="chatChips"></div>
     <form id="chatForm" class="chatform"><input type="text" id="chatIn" autocomplete="off" data-i18n-ph="faq.placeholder"><button type="submit" class="big" id="chatSend" data-i18n="faq.send"></button></form>
-    <p><a href="https://github.com/hugowallsten/askmessy/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="faq.guide"></a></p>
+    <p><a href="https://github.com/hugowallsten/typeitmessy/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="faq.guide"></a></p>
   </div>
   <button id="messyBtn" aria-label="Ask Messy" aria-expanded="false"><img src="/logo.svg" alt=""><span class="arr" id="messyArr">&#9650;</span></button>
 </div>
@@ -321,7 +347,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 const $ = (id) => document.getElementById(id);
 const E = window.PMEngine;
 let settings = Object.assign({}, E.DEFAULTS, { uiLang: '', llm: 'off', llmModel: '', autoCopy: false });
-let customStyles = [];
+let customStyles = [], packs = [], skipTerms = [];
 let uiLang = 'en', session = null, dirty = false, lastAuto = '', aiTimer = null, aiSeq = 0, pillState = 'idle';
 let sx = { questions: [], answers: [] };
 let tplBefore = null, phBefore = null, cdTimer = null, lastMeta = null;
@@ -370,7 +396,7 @@ function applyI18n() {
 }
 
 /* ---------- settings ---------- */
-const BOOLS = ['pause', 'askFirst', 'verify', 'sources', 'keepOriginal', 'autoCopy', 'autoOpen'];
+const BOOLS = ['pause', 'askFirst', 'verify', 'sources', 'keepOriginal', 'autoCopy', 'autoOpen', 'direct'];
 const TEXTS = ['lang', 'format', 'target', 'tone', 'role', 'llm', 'llmModel'];
 function applySettingsToUi() {
   BOOLS.forEach((k) => { $(k).checked = !!settings[k]; });
@@ -392,7 +418,7 @@ let saveT;
 function changed() { try { renderPlan(); } catch (e) {} clearTimeout(saveT); saveT = setTimeout(() => fetch('/api/settings', { method: 'POST', body: JSON.stringify(settings) }).catch(() => {}), 300); render(); }
 BOOLS.forEach((k) => $(k).addEventListener('change', () => { settings[k] = $(k).checked; changed(); }));
 TEXTS.forEach((k) => $(k).addEventListener('input', () => { settings[k] = $(k).value; changed(); }));
-const setUiLang = (v) => { settings.uiLang = v; changed(); applyI18n(); $('uiLang').value = $('hdrLang').value = uiLang; if (drawerTab) $('dtitle').textContent = T('nav.' + drawerTab); if ($('messyDock').classList.contains('open')) chatInit(); };
+const setUiLang = (v) => { settings.uiLang = v; changed(); applyI18n(); renderPacks(); $('uiLang').value = $('hdrLang').value = uiLang; if (drawerTab) $('dtitle').textContent = T('nav.' + drawerTab); if ($('messyDock').classList.contains('open')) chatInit(); };
 $('uiLang').addEventListener('change', () => setUiLang($('uiLang').value));
 $('hdrLang').addEventListener('change', () => setUiLang($('hdrLang').value));
 $('phases').addEventListener('input', () => { settings.phases = Math.max(1, Math.min(7, +$('phases').value || 4)); changed(); });
@@ -408,7 +434,9 @@ document.querySelectorAll('#detail button').forEach((b) => { b.onclick = () => {
 function cfg() {
   const useCtx = $('useCtx').checked && $('ctx').value.trim();
   const o = Object.assign({}, settings, { aiContext: useCtx ? $('ctx').value.trim() : '', answers: sx.answers });
+  o.understanding = session && $('useCtx').checked ? session.understanding : null;
   o.thread = lineForEngine(); o.styles = customStyles;
+  o.packData = packs.find((p) => p.id === settings.pack) || null; o.skipTerms = skipTerms;
   if (settings.autoBudget) { const p = curPlan(); if (p && p.promptBudget) { o.budget = p.promptBudget; o.replyBudget = p.replyBudget; } }
   return o;
 }
@@ -420,6 +448,8 @@ function updateMeta() {
   const tm = settings.tokModel || 'generic', tk = E.estimateTokens($('out').value, tm), tin = E.estimateTokens($('in').value, tm);
   updateTokbar($('out').value);
   const m = r.meta, showTrim = !dirty;
+  $('termChips').innerHTML = !dirty && (m.terms || []).length ? '<span class="hint">' + esc(T('packs.found')) + '</span> ' + m.terms.map((x) => `<button class="mini" data-skip="${esc(x.term)}" title="${esc(T('packs.remove'))}">${esc(x.said)} → ${esc(x.term)} ✕</button>`).join(' ') : '';
+  document.querySelectorAll('#termChips [data-skip]').forEach((b) => { b.onclick = () => { skipTerms.push(b.dataset.skip); render(); }; });
   if (!$('in').value.trim()) { $('stat').textContent = T('stat.empty'); $('stat').style.color = ''; return; }
   $('stat').textContent = T('stat.line', {
     tpl: String(m.template).startsWith('custom:') ? m.style : T(`tpl.${m.template}.name`), lang: m.lang.toUpperCase(), tin, tk, bud: m.budget ? ` / ${m.budget}` : '',
@@ -553,7 +583,7 @@ function render() {
 $('in').addEventListener('input', () => { dirty = false; render(); });
 $('out').addEventListener('input', () => { dirty = $('out').value !== lastAuto; updateMeta(); });
 $('reset').onclick = () => { dirty = false; render(); };
-$('clear').onclick = () => { $('in').value = ''; dirty = false; render(); $('in').focus(); };
+$('clear').onclick = () => { skipTerms = []; $('in').value = ''; dirty = false; render(); $('in').focus(); };
 $('paste').onclick = async () => {
   try { const t = await navigator.clipboard.readText(); if (t) { $('in').value = t; dirty = false; render(); } else toast(T('toast.clipEmpty'), true); }
   catch { toast(T('toast.pasteHint'), true); $('in').focus(); }
@@ -575,7 +605,7 @@ function setSession(s) {
   $('send').style.display = live ? '' : 'none'; $('cancel').style.display = live ? '' : 'none';
   $('banner').classList.toggle('show', live);
   pillState = live ? 'waiting' : 'idle'; renderPill();
-  const hasAi = live && (s.context || (s.questions && s.questions.length));
+  const hasAi = live && (s.context || s.understanding || (s.questions && s.questions.length));
   $('ai').classList.toggle('show', !!hasAi);
   $('ctx').value = live ? (s.context || '') : '';
   sx = { questions: live ? (s.questions || []) : [], answers: [] };
@@ -644,10 +674,15 @@ async function send() {
   const id = session.id; const letterTxt = $('out').value;
   const sent = await (await fetch('/api/send', { method: 'POST', body: JSON.stringify({ id, text: $('out').value, replyBudget: cfg().replyBudget, line: lineBody(), raw: $('in').value }) })).json().catch(() => ({}));
   loadUsage(); if (sent.line) { line = { mode: sent.line.id, title: '', tag: '' }; } await loadThreads();
-  setSession(null); pillState = 'sent'; renderPill(); eatFx(letterTxt);
+  if (!sent.ok) { toast(T('toast.gone'), true); setSession(null); return nextPending(); }
+  setSession(null); pillState = 'sent'; renderPill(); eatFx(letterTxt); nextPending();
+}
+// Prompts that arrived while another one was open wait their turn.
+async function nextPending() {
+  try { const p = await (await fetch('/api/pending')).json(); if (!session && p.pending[0]) setSession(p.pending[0]); } catch (e) {}
 }
 $('send').onclick = send;
-$('cancel').onclick = async () => { if (!session) return; await fetch('/api/cancel', { method: 'POST', body: JSON.stringify({ id: session.id }) }); setSession(null); toast(T('toast.cancelled')); };
+$('cancel').onclick = async () => { if (!session) return; await fetch('/api/cancel', { method: 'POST', body: JSON.stringify({ id: session.id }) }); setSession(null); toast(T('toast.cancelled')); nextPending(); };
 addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); session ? send() : copyOut(); } });
 
 /* ---------- drawer (Line / Budget / Connect / Settings) ---------- */
@@ -664,6 +699,7 @@ function openDrawer(tab) {
   if (tab === 'line') renderLine();
   if (tab === 'budget') renderPlan();
   if (tab === 'styles') renderStyles();
+  if (tab === 'packs') renderPacks();
 }
 function closeDrawer() {
   drawerTab = null; clearInterval(connTimer);
@@ -713,20 +749,20 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('messyDock').cl
 $('chatForm').onsubmit = (e) => { e.preventDefault(); const v = $('chatIn').value; $('chatIn').value = ''; chatAsk(v); };
 
 
-/* ---------- @messy-<style> suggestions while typing ---------- */
+/* ---------- @messy <word> suggestions while typing ---------- */
 const acEl = () => $('styleAC');
 let acSel = 0, acItems = [], acRange = null;
-function allStyles() { return (window.__builtinStyles || []).map((b) => ({ name: b.name, desc: b.desc })).concat(customStyles.map((c) => ({ name: c.id, desc: c.desc || c.name }))); }
+function allStyles() { return (window.__builtinStyles || []).map((b) => ({ name: b.name, desc: b.desc })).concat(customStyles.map((c) => ({ name: c.id, desc: c.desc || c.name }))).concat(E.COMMANDS); }
 function acUpdate() {
   const ta = $('in'), pos = ta.selectionStart, before = ta.value.slice(0, pos);
-  const m = before.match(/(^|[\s(])(@\s?m(?:e(?:s(?:s(?:y(?:-([A-Za-z0-9_-]*))?)?)?)?)?)$/i);
+  const m = before.match(/(^|[\s(])(@\s?m(?:e(?:s(?:s(?:y(?:[- ]([A-Za-z0-9_-]*))?)?)?)?)?)$/i);
   if (!m) return acHide();
   const q = (m[3] || '').toLowerCase();
   acItems = m[3] === undefined && !/^@\s?messy$/i.test(m[2]) && m[2].length < 2 ? [] : allStyles().filter((x) => x.name.toLowerCase().startsWith(q));
   if (!acItems.length) return acHide();
   acRange = [pos - m[2].length, pos]; acSel = 0;
   const box = acEl();
-  box.innerHTML = acItems.map((x, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'sel' : ''}" role="option"><b>@messy-${esc(x.name)}</b><span>${esc(x.desc)}</span></button>`).join('');
+  box.innerHTML = acItems.map((x, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'sel' : ''}" role="option"><b>@messy ${esc(x.name)}</b><span>${esc(x.desc)}</span></button>`).join('');
   box.querySelectorAll('button').forEach((b) => { b.onmousedown = (e) => { e.preventDefault(); acPick(+b.dataset.i); }; });
   const r = ta.getBoundingClientRect();
   box.style.left = Math.max(8, r.left + 12) + 'px'; box.style.top = (r.top + 56 + window.scrollY) + 'px';
@@ -735,7 +771,7 @@ function acUpdate() {
 function acHide() { acEl().classList.remove('on'); acItems = []; }
 function acPick(i) {
   const x = acItems[i]; if (!x) return;
-  const ta = $('in'), ins = '@messy-' + x.name + ' ';
+  const ta = $('in'), ins = '@messy ' + x.name + ' ';
   ta.value = ta.value.slice(0, acRange[0]) + ins + ta.value.slice(acRange[1]);
   ta.selectionStart = ta.selectionEnd = acRange[0] + ins.length; acHide(); ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
@@ -750,6 +786,35 @@ $('in').addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') { e.preventDefault(); acHide(); }
 }, true);
 
+/* ---------- industry word packs ---------- */
+async function loadPacks() {
+  try { packs = (await (await fetch('/api/packs')).json()).packs || []; } catch (e) {}
+  renderPacks(); render();
+}
+function renderPacks() {
+  $('packSel').innerHTML = `<option value="">${esc(T('packs.none'))}</option>` + packs.map((p) => `<option value="${esc(p.id)}">${esc(E.packName(p, uiLang))}</option>`).join('');
+  const p = packs.find((x) => x.id === settings.pack);
+  $('packSel').value = p ? p.id : '';
+  const w = p && p.watch ? (Array.isArray(p.watch) ? p.watch : p.watch[uiLang] || p.watch.en || []) : [];
+  $('packInfo').textContent = p ? T('packs.count', { n: (p.terms || []).length }) + (w.length ? '\n\n' + T('packs.watch') + '\n' + w.map((x) => '• ' + x).join('\n') : '') : '';
+  $('pkDel').style.display = p && !p.builtin ? '' : 'none';
+}
+$('packSel').addEventListener('change', () => { settings.pack = $('packSel').value; skipTerms = []; changed(); renderPacks(); });
+$('pkDel').onclick = async () => { await fetch('/api/packs', { method: 'POST', body: JSON.stringify({ delete: settings.pack }) }); settings.pack = ''; changed(); loadPacks(); };
+$('pkFile').addEventListener('change', async () => {
+  const f = $('pkFile').files[0]; if (!f) return;
+  $('pkText').value = await f.text();
+  if (!$('pkName').value) $('pkName').value = f.name.replace(/\.\w+$/, '');
+});
+$('pkSave').onclick = async () => {
+  const r = await fetch('/api/packs', { method: 'POST', body: JSON.stringify({ name: $('pkName').value.trim(), text: $('pkText').value }) });
+  const j = await r.json();
+  if (!j.ok) { $('pkMsg').textContent = j.error || T('packs.err'); return; }
+  $('pkMsg').textContent = T('packs.saved', { n: j.pack.terms.length }); $('pkName').value = ''; $('pkText').value = ''; $('pkFile').value = '';
+  settings.pack = j.pack.id; changed(); loadPacks();
+};
+$('pkAsk').onclick = async () => { await copyText(T('packs.askPrompt')); toast(T('packs.askCopied')); };
+
 /* ---------- your own styles ---------- */
 async function loadStyles() {
   try { const j = await (await fetch('/api/styles')).json(); customStyles = j.styles || []; window.__builtinStyles = j.builtin || []; } catch (e) {}
@@ -757,8 +822,8 @@ async function loadStyles() {
 }
 function renderStyles() {
   $('styleIntro').textContent = T('styles.intro');
-  $('styleBuiltin').innerHTML = '<b>' + esc(T('styles.builtin')) + '</b><br>' + (window.__builtinStyles || []).map((b) => `<code>@messy-${esc(b.name)}</code> <span>${esc(b.desc)}</span>`).join('<br>');
-  $('styleList').innerHTML = customStyles.length ? customStyles.map((c) => `<div class="hint"><b>${esc(c.name)}</b> &nbsp; <code>@messy-${esc(c.id)}</code> <button class="mini" data-del="${esc(c.id)}">${esc(T('styles.delete'))}</button></div>`).join('') : `<div class="hint">${esc(T('styles.empty'))}</div>`;
+  $('styleBuiltin').innerHTML = '<b>' + esc(T('styles.builtin')) + '</b><br>' + (window.__builtinStyles || []).map((b) => `<code>@messy ${esc(b.name)}</code> <span>${esc(T('when.' + b.name))}</span>`).join('<br>');
+  $('styleList').innerHTML = customStyles.length ? customStyles.map((c) => `<div class="hint"><b>${esc(c.name)}</b> &nbsp; <code>@messy ${esc(c.id)}</code> <button class="mini" data-del="${esc(c.id)}">${esc(T('styles.delete'))}</button></div>`).join('') : `<div class="hint">${esc(T('styles.empty'))}</div>`;
   document.querySelectorAll('#styleList [data-del]').forEach((b) => { b.onclick = async () => { await fetch('/api/styles', { method: 'POST', body: JSON.stringify({ delete: b.dataset.del }) }); loadStyles(); }; });
 }
 $('stSave').onclick = async () => {
@@ -776,7 +841,7 @@ const APPS = [
   { id: 'codex', name: 'Codex CLI', kind: 'agent' }, { id: 'lmstudio', name: 'LM Studio', kind: 'config' },
   { id: 'other', name: null, kind: 'link' }, { id: 'chat', name: null, kind: 'chat' },
 ];
-let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/askmessy/server.js', dir: '/path/to/askmessy', url: location.origin + '/mcp', platform: '' };
+let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/typeitmessy/server.js', dir: '/path/to/typeitmessy', url: location.origin + '/mcp', platform: '' };
 const appName = (a) => a.name || T('connect.app.' + a.id);
 function configFile(id) {
   const win = connInfo.platform === 'win32', mac = connInfo.platform === 'darwin';
@@ -820,13 +885,14 @@ function listen() {
   const es = new EventSource('/api/events');
   es.addEventListener('session', (e) => { const s = JSON.parse(e.data); if (!session) setSession(s); toast(T('toast.newPrompt')); });
   es.addEventListener('threads', () => loadThreads());
-  es.addEventListener('closed', (e) => { if (session && JSON.parse(e.data).id === session.id) setSession(null); });
+  es.addEventListener('packs', (e) => { const d = JSON.parse(e.data); if (d.active) settings.pack = d.active; loadPacks(); });
+  es.addEventListener('closed', (e) => { if (session && JSON.parse(e.data).id === session.id) { setSession(null); nextPending(); } });
 }
 (async () => {
   E.setLocales(await (await fetch('/api/locales')).json());
   try { Object.assign(settings, await (await fetch('/api/settings')).json()); } catch (e) {}
   try { Object.assign(connInfo, await (await fetch('/api/connect')).json()); } catch (e) {}
-  applyI18n(); listen(); loadStyles(); loadUsage(); loadThreads(); refreshClients();
+  applyI18n(); listen(); loadPacks(); loadStyles(); loadUsage(); loadThreads(); refreshClients();
   try {
     const p = await (await fetch('/api/pending')).json();
     const want = new URLSearchParams(location.search).get('s');

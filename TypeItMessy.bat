@@ -1,11 +1,11 @@
 @echo off
-title ASKmessy
+title Type It Messy
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
   echo.
-  echo  ASKmessy needs Node.js, which is free. Opening the download page...
-  echo  Install it, then double-click ASKmessy.bat again.
+  echo  Type It Messy needs Node.js, which is free. Opening the download page...
+  echo  Install it, then double-click TypeItMessy.bat again.
   echo.
   start "" https://nodejs.org/en/download
   pause
