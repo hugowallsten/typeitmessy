@@ -751,7 +751,7 @@
     "shortcutOk": "✓ Genväg med logga skapad:",
     "shortcutOnlyWin": "– Genväg skapas bara på Windows. Starta appen med: node server.js --app",
     "shortcutErr": "✗ Genväg: {msg}",
-    "done": "Klart. Skriv:  @ din slarviga text",
+    "done": "Klart. Skriv:  @messy din slarviga text",
     "launching": "Startar Type It Messy...",
     "appHint": "Appen finns nu som \"Type It Messy\" på skrivbordet och i Startmenyn.",
     "promptDesc": "Öppna Type It Messy och förfina din prompt innan den körs",

@@ -742,7 +742,7 @@
     "shortcutOk": "✓ Shortcut with logo created:",
     "shortcutOnlyWin": "– Shortcuts are only created on Windows. Start the app with: node server.js --app",
     "shortcutErr": "✗ Shortcut: {msg}",
-    "done": "Done. Type:  @ your sloppy text",
+    "done": "Done. Type:  @messy your sloppy text",
     "launching": "Starting Type It Messy...",
     "appHint": "The app is now available as \"Type It Messy\" on your desktop and in the Start menu.",
     "promptDesc": "Open Type It Messy and refine your prompt before it runs",

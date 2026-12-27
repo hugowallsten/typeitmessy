@@ -734,7 +734,7 @@ function handle(msg, sink = STDIO) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: {}, prompts: {}, resources: {} },
         serverInfo: { name: 'typeitmessy', version: '1.0.0' },
-        instructions: 'Use tool `at` whenever the user message contains "@messy" or "@messy <word>" (or starts with "@"). Keep the marker in `text`. If the user attached an Type It Messy style resource (messy://style/<name>), call `at` and add @messy <name> to the text.',
+        instructions: 'Use tool `at` whenever the user message contains "@messy" or "@messy <word>" (or starts with "@"). Keep the marker in `text`. If the user attached a Type It Messy style resource (messy://style/<name>), call `at` and add @messy <name> to the text.',
       });
     case 'ping': return ok(id, {});
     case 'tools/list': return ok(id, { tools: toolsNow() });
