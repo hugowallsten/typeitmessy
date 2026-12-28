@@ -494,7 +494,7 @@ const TOOLS = [{
       field: { type: 'string', description: 'The line of work this belongs to, for example "design" or "restaurant".' },
       context: { type: 'string', description: 'Compact digest of what you know that is relevant: project, stack, files, conventions, constraints, earlier decisions.' },
       questions: { type: 'array', items: { type: 'string' }, description: 'Up to 4 short questions whose answers would make the prompt better.' },
-      template: { type: 'string', enum: ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'roleplay', 'expert', 'clean'], description: 'Optional: which template fits best.' },
+      template: { type: 'string', enum: ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'roleplay', 'expert', 'teacher', 'clean'], description: 'Optional: which template fits best.' },
       phases: { type: 'integer', minimum: 1, maximum: 7, description: 'Optional: suggested number of build phases.' },
       thread: { type: 'string', description: 'The line id (or tag) from an earlier Type It Messy result, when this @ prompt continues that line of work. Omit for a new topic.' },
       chat: { type: 'string', description: 'Short label for the current conversation (for example its title), so Type It Messy can remember which lines belong to which chat.' },

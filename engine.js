@@ -16,7 +16,7 @@
     format: 'xml', target: 'claude', extra: '', keepOriginal: true, budget: 0, replyBudget: 0, autoSend: 0, tokModel: 'generic', ctxWindow: 0, priceIn: 0, priceOut: 0,
     planUnit: 'money', planAmount: 0, planResetDay: 1, planPromptsPerDay: 10, planReplyRatio: 3, planAdjust: 0, pack: '', skipTerms: [], direct: false, understanding: null, autoBudget: false, threadReport: true, autoOpen: true,
   };
-  const TEMPLATE_IDS = ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'roleplay', 'expert', 'clean'];
+  const TEMPLATE_IDS = ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'roleplay', 'expert', 'teacher', 'clean'];
   const FALLBACK_LANG = 'en';
 
   // Instructions for an LLM that rewrites prompts (model-facing, intentionally English).
@@ -31,6 +31,7 @@
     cot: 'Chain of thought: reason inside <thinking> tags first, then give the final result inside <answer> tags.',
     roleplay: 'Roleplay instructions: who the AI plays, the scenario, who the user is, how to stay in character, how to open, and how to stop. Build only on what the user wrote.',
     expert: 'Expert role: name the field in the role line, state the task, how an expert in that field would work, and require that uncertain facts are flagged.',
+    teacher: 'Teacher and student: the AI does the work, a separate agent grades and tests it in rounds, with scores and an honest list of what is untested.',
     clean: 'Only fix spelling, grammar and clarity. Keep structure and meaning identical.',
   };
 
@@ -311,6 +312,12 @@
         add('constraints', bullets(q.constraints)); add('method', numbered(P.expert.steps));
         break;
       }
+      case 'teacher': {
+        const T = P.teacher;
+        add('role', T.role); add('task', [p.goal, ctx].filter(Boolean).join('\n')); add('tech', tech); add('constraints', bullets(p.constraints));
+        add('method', numbered(T.steps)); add('scoring', bullets(T.scoring)); add('report', T.report);
+        break;
+      }
       case 'cot':
         add('task', [p.goal, ctx].filter(Boolean).join('\n')); add('constraints', bullets(p.constraints)); add('rules', P.cotRule);
         break;
@@ -399,11 +406,11 @@
     auto: 'auto', messy: 'auto', build: 'phased', phased: 'phased', plan: 'phased', steps: 'phased',
     claude: 'claude', structured: 'claude', write: 'costar', costar: 'costar', email: 'costar', risen: 'risen',
     quick: 'rtf', rtf: 'rtf', bug: 'bugfix', bugfix: 'bugfix', debug: 'bugfix', research: 'research', sources: 'research',
-    think: 'cot', cot: 'cot', reason: 'cot', clean: 'clean', tidy: 'clean', roleplay: 'roleplay', rp: 'roleplay', rollspel: 'roleplay', expert: 'expert',
+    think: 'cot', cot: 'cot', reason: 'cot', clean: 'clean', tidy: 'clean', roleplay: 'roleplay', rp: 'roleplay', rollspel: 'roleplay', expert: 'expert', teacher: 'teacher', larare: 'teacher',
   };
   const slug = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
   function findStyle(word, custom) {
-    const w = slug(word); if (!w) return null;
+    const w = slug(String(word || '').replace(/[åäÅÄ]/g, 'a').replace(/[öÖ]/g, 'o')); if (!w) return null;
     for (const c of custom || []) {
       if (slug(c.id) === w || slug(c.name) === w || (c.aliases || []).some((a) => slug(a) === w)) return { custom: c };
     }
@@ -466,6 +473,7 @@
     { name: 'think', id: 'cot', desc: 'Reason step by step before answering.' },
     { name: 'roleplay', id: 'roleplay', desc: 'Turn your idea into roleplay instructions: character, scene, rules.' },
     { name: 'expert', id: 'expert', desc: 'Give the AI an expert role: @messy expert design ...' },
+    { name: 'teacher', id: 'teacher', desc: 'A separate agent grades and tests the work in rounds: plan 5, build 5.' },
     { name: 'clean', id: 'clean', desc: 'Only tidy the wording, add nothing.' },
   ];
   function styleList(custom) {

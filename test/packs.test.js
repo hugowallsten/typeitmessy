@@ -59,3 +59,11 @@ test("the AI's understanding goes into the prompt, and every function says when 
   assert.match(r.prompt, /<understanding>[\s\S]*laga inloggningsknappen[\s\S]*event handler/);
   for (const x of E.styleList([]).concat(E.COMMANDS)) assert.notStrictEqual(E.t('sv', 'when.' + x.name), 'when.' + x.name, x.name);
 });
+
+test('@messy teacher builds a teacher and student prompt, in both languages', () => {
+  for (const word of ['teacher', 'lärare', 'larare']) assert.strictEqual(E.parseStyle(`@messy ${word} bygg en app`, []).id, 'teacher');
+  const sv = E.rewrite('@messy lärare bygg en app som bokar tider', {});
+  assert.strictEqual(sv.meta.template, 'teacher');
+  assert.match(sv.prompt, /lärare[\s\S]*<scoring>/);
+  assert.match(E.rewrite('@messy teacher build a booking app for my salon', {}).prompt, /separate agent as the teacher/);
+});

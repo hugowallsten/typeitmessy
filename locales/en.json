@@ -76,7 +76,9 @@
       "watch": "Keep an eye on",
       "scenario": "Scenario",
       "opening": "Opening",
-      "understanding": "The AI's reading"
+      "understanding": "The AI's reading",
+      "scoring": "Scoring",
+      "report": "Report"
     },
     "phase": {
       "label": "Phase",
@@ -209,7 +211,22 @@
       }
     },
     "understandingIntro": "This is how I understood it from our conversation. Where it is wrong, follow my own words.",
-    "aiTerms": "Terms:"
+    "aiTerms": "Terms:",
+    "teacher": {
+      "role": "You are the student: you do the work. A separate teacher examines it.",
+      "steps": [
+        "Start a separate agent as the teacher. It never edits the project, only its own test scripts. If you cannot start one, do each review as a separate pass and tell me that you did.",
+        "Plan, 5 rounds: write a plan, let the teacher grade it F to A with factual errors (with evidence), gaps and the 5 most important fixes, then rewrite.",
+        "Before building, the teacher writes three fixed test cases that are reused every round.",
+        "Build, 5 rounds: the teacher tests EVERYTHING as a user (every screen, format, export and failure path), then you fix, run the tests and restart the test server.",
+        "Files are opened and checked for real. \"The file was created\" does not count."
+      ],
+      "scoring": [
+        "1-10 each round: how fast a user gets a finished result (clicks, time), quality, and how good the result is.",
+        "Keep measured, judged and untested apart. An agent cannot tell whether a real person wants to use the result."
+      ],
+      "report": "After each round, one short line with the scores and what changes. At the end: the result, scores per round, what is still wrong or untested, and 3 next steps."
+    }
   },
   "ui": {
     "status": {
@@ -394,6 +411,10 @@
       "expert": {
         "name": "Expert",
         "hint": "Gives the AI an expert role in your field"
+      },
+      "teacher": {
+        "name": "Teacher & student",
+        "hint": "Plan and build in rounds, graded by a separate agent"
       }
     },
     "trimStep": {
@@ -727,7 +748,8 @@
       "clean": "when the text should only be corrected, not expanded",
       "direct": "when you want to skip the window and get the answer at once",
       "list": "to see this list",
-      "keyword": "to see or change your industry"
+      "keyword": "to see or change your industry",
+      "teacher": "when the work must be good: a separate agent tests and grades it in rounds"
     }
   },
   "setup": {

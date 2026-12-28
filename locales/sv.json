@@ -85,7 +85,9 @@
       "watch": "Håll koll på",
       "scenario": "Scenario",
       "opening": "Öppning",
-      "understanding": "AI:ns tolkning"
+      "understanding": "AI:ns tolkning",
+      "scoring": "Poäng",
+      "report": "Rapport"
     },
     "phase": {
       "label": "Fas",
@@ -218,7 +220,22 @@
       }
     },
     "understandingIntro": "Så här har jag förstått det från vårt samtal. Stämmer det inte, följ mina egna ord.",
-    "aiTerms": "Facktermer:"
+    "aiTerms": "Facktermer:",
+    "teacher": {
+      "role": "Du är studenten: du gör jobbet. En separat lärare rättar det.",
+      "steps": [
+        "Starta en separat agent som lärare. Den ändrar aldrig projektet, bara sina egna testskript. Kan du inte starta en, gör varje rättning som ett eget pass och säg att du gjorde så.",
+        "Plan, 5 rundor: skriv en plan, låt läraren ge betyg F till A med sakfel (med bevis), luckor och de 5 viktigaste åtgärderna, skriv sedan om.",
+        "Före bygget skriver läraren tre fasta testfall som återanvänds varje runda.",
+        "Bygge, 5 rundor: läraren testar ALLT som en användare (varje skärm, format, export och felväg), sedan rättar du, kör testerna och startar om testservern.",
+        "Filer öppnas och kontrolleras på riktigt. \"Filen skapades\" räknas inte."
+      ],
+      "scoring": [
+        "1-10 varje runda: hur snabbt en användare får ett färdigt resultat (klick, tid), kvaliteten och hur bra resultatet blir.",
+        "Håll isär uppmätt, bedömt och otestat. En agent kan inte avgöra om en riktig människa vill använda resultatet."
+      ],
+      "report": "Efter varje runda en kort rad med poängen och vad som ändras. På slutet: resultatet, poäng per runda, vad som fortfarande är fel eller otestat och 3 nästa steg."
+    }
   },
   "ui": {
     "status": {
@@ -403,6 +420,10 @@
       "expert": {
         "name": "Expert",
         "hint": "Ger AI:n en expertroll inom ditt område"
+      },
+      "teacher": {
+        "name": "Lärare & student",
+        "hint": "Planera och bygg i rundor som en separat agent rättar"
       }
     },
     "trimStep": {
@@ -736,7 +757,8 @@
       "clean": "när texten bara ska rättas, inte byggas ut",
       "direct": "när du inte vill se fönstret utan få svar direkt",
       "list": "för att se den här listan",
-      "keyword": "för att se eller byta bransch"
+      "keyword": "för att se eller byta bransch",
+      "teacher": "när det måste bli bra: en separat agent testar och betygsätter i rundor"
     }
   },
   "setup": {

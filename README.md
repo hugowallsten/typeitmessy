@@ -53,6 +53,7 @@ Other apps (Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, Co
 | `@messy write` | for emails, posts and other text |
 | `@messy expert` | for professional work, e.g. `@messy expert design a logo` |
 | `@messy roleplay` | to practise a conversation or play a scene |
+| `@messy teacher` | when it must be good: a separate agent tests and grades the work in rounds (Swedish: `@messy lärare`) |
 | `@messy think` | for tricky decisions |
 | `@messy risen` | for analysis and plans in several steps |
 | `@messy claude` | for a structured XML prompt |
